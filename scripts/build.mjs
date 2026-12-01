@@ -1,0 +1,7 @@
+import { mkdir, cp, copyFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+const root = new URL('../', import.meta.url);
+await mkdir(new URL('dist/', root), { recursive: true });
+await copyFile(new URL('index.html', root), new URL('dist/index.html', root));
+await cp(new URL('src/', root), new URL('dist/src/', root), { recursive: true });
+console.log(`Built static game: ${fileURLToPath(new URL('dist/', root))}`);

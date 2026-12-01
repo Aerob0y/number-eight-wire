@@ -1,0 +1,30 @@
+.journey-svg{display:block;width:100%;height:100%;overflow:visible}
+.map-stage{background:radial-gradient(ellipse at center,#1d4540 0,#09272b 72%)}
+.sea-labels{fill:#789887;opacity:.5;font:11px Georgia,serif;letter-spacing:5px}
+.compass{fill:#acc0a0;font:10px Georgia,serif;letter-spacing:2px;opacity:.65}
+.route-underlay{fill:none;stroke:#0c3028;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.route-future{fill:none;stroke:#a39f6e;stroke-width:1.6;stroke-dasharray:3 5;opacity:.65}
+.route-gold{fill:none;stroke:#f2c56b;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.route-glow{fill:none;stroke:#edbd65;stroke-width:8;filter:url(#trail-glow);opacity:.28}
+.map-marker circle{fill:#5e7752;stroke:#d5cda3;stroke-width:1.2}
+.map-marker.reached circle{fill:#f4c469;stroke:#fff1bd}
+.map-marker text{font:500 12px 'DM Sans',system-ui,sans-serif;fill:#e9e5c7;paint-order:stroke;stroke:#17382d;stroke-width:4;stroke-linejoin:round;letter-spacing:.1px}
+.map-marker .marker-distance{font-size:7px;letter-spacing:1.7px;fill:#bdc09a}
+.map-marker.reached text{fill:#f7d184}
+.label-leader{stroke:#b4bd8e;stroke-width:.7;opacity:.7}
+.traveller{filter:drop-shadow(0 2px 3px #001c19)}
+.map-caption{position:absolute;left:8%;bottom:6%;display:grid;gap:7px;pointer-events:none;text-shadow:0 2px 10px #09272b}
+.map-caption-kicker{font-size:8px;letter-spacing:.25em;color:#94ab95}
+.map-caption strong{font:27px 'DM Serif Display',Georgia,serif;font-weight:400;color:#e8e4c9}
+.map-caption-distance{font-size:9px;letter-spacing:.14em;color:#a6b69b}
+.map-reward{position:absolute;right:5%;top:5%;display:flex;align-items:center;gap:12px;padding:12px 18px;border:1px solid #76936355;background:#12332cde;border-radius:4px;box-shadow:0 6px 24px #001d1b66;pointer-events:none}
+.map-reward:empty{display:none}
+.map-reward svg{width:53px;height:53px}
+.map-reward span{font-size:8px;letter-spacing:.18em;color:#abbc9e}
+.map-reward strong{display:block;font:24px 'DM Serif Display',Georgia,serif;letter-spacing:0;color:#e4dab4;margin-top:5px}
+.map-a11y{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:640px){.map-caption{left:18px;bottom:25px;gap:5px}.map-caption strong{font-size:20px}.map-caption-kicker,.map-caption-distance{font-size:7px}.map-reward{right:12px;top:10px;padding:7px 10px;gap:6px}.map-reward svg{width:34px;height:34px}.map-reward strong{font-size:17px}.map-reward span{font-size:6px}.sea-labels{font-size:14px}.map-marker text{font-size:14px}.map-marker .marker-distance{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.route-glow{filter:none}}
+.flight-overlay{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:.5rem;background:#082e35f2;z-index:5;color:#f5e8c9;letter-spacing:.12em;font-size:.72rem}.flight-overlay svg{width:min(88vw,650px);height:auto}.world-coasts path{fill:#355f45;stroke:#7a977d;stroke-width:.6}.flight-arc{fill:none;stroke:#eac062;stroke-width:2;stroke-dasharray:6 5}.flight-overlay circle{fill:#eac062}.flight-overlay text{fill:#f5e8c9;font:600 10px system-ui}.flight-plane{font-size:22px;transform-box:fill-box;transform-origin:center;animation:flight-plane 2.5s ease-in forwards}@keyframes flight-plane{0%{transform:translate(0,0);opacity:0}10%{opacity:1}100%{transform:translate(285px,-76px);opacity:0}}.flight-skip{justify-self:center;border-color:#a89d7f}@media(prefers-reduced-motion:reduce){.flight-overlay{display:none}}
+.foreign-land{fill:#355f45;stroke:#a7af7a;stroke-width:1.2;filter:drop-shadow(0 4px 2px #071f22)}
+.foreign-ocean{fill:#0a3035}
