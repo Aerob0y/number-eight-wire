@@ -16,13 +16,14 @@ import {
 import { BANDS, QUESTIONS } from './data.js';
 import { validGame } from './save-validation.js';
 import { createJourneyMap, wildlifeIcon } from './journey-map.js';
-import { DESTINATIONS } from './travel-data.js';
+import { DESTINATIONS, EASY_NZ_QUESTIONS, TRAVEL_QUESTIONS } from './travel-data.js';
 
 const DAILY_KEY = 'number-eight-wire.daily.v1';
 const PRACTICE_KEY = 'number-eight-wire.practice.v1';
 const SETTINGS_KEY = 'number-eight-wire.settings.v1';
 const HISTORY_KEY = 'number-eight-wire.history.v1';
 const ACTIVE_KEY = 'number-eight-wire.active.v1';
+const SELECTION_KEY = 'number-eight-wire.selection.v1';
 const NEW_SEED_KEY = 'number-eight-wire.new-seed.v1';
 const memory = new Map();
 let practiceOffset = 1;
@@ -57,6 +58,8 @@ function recordCompletion() {
 }
 function init() {
   settings = { timed: read(SETTINGS_KEY, null)?.timed !== false };
+  const savedSelection=read(SELECTION_KEY,null);
+  if(DESTINATIONS.some(d=>d.id===savedSelection?.destinationId)&&['easy','challenge'].includes(savedSelection?.difficulty))selection=savedSelection;
   const daily = read(DAILY_KEY, null); const practice = read(PRACTICE_KEY, null);
   // An unfinished daily is intentionally resumed even after midnight. A finished
   // one remains available for its own date, while a new date starts from home.
@@ -103,15 +106,15 @@ function landing() {
   const daily = read(DAILY_KEY, null); const practice = read(PRACTICE_KEY, null);
   const hasDaily = validGame(daily) && (daily.phase !== 'complete' || daily.date === nzDateKey(new Date()));
   const hasPractice = validGame(practice) && practice.phase !== 'complete';
-  return `<section class="hero"><p class="eyebrow"><span class="eyebrow-rule"></span> YOUR DAILY DETOUR</p><h1>A little off <br>the beaten <br><em>track.</em></h1><p class="lede">Seven Kiwi questions. A road through Aotearoa. Find the answer less travelled.</p><div class="trip-facts"><span><b>7</b> questions</span><span><b>25</b> seconds</span><span><b>700</b> km to go</span></div>
+  return `<section class="hero"><p class="eyebrow"><span class="eyebrow-rule"></span> YOUR DAILY DETOUR</p><h1>A little off <br>the beaten <br><em>track.</em></h1><p class="lede">Seven questions. Kiwi roots. Roads around the world. Find the answer less travelled.</p><div class="trip-facts"><span><b>7</b> questions</span><span><b>25</b> seconds</span><span><b>700</b> km to go</span></div>
   <div class="streak"><span>${nzDateKey()} · NZ daily journey</span><strong>${streak} day${streak === 1 ? '' : 's'} streak</strong></div>
   <div class="actions"><button class="primary" data-action="daily">${hasDaily ? (daily.phase === 'complete' ? 'Today’s results' : 'Resume today’s journey') : 'Start today’s journey'}</button><button class="quiet" data-action="practice">${hasPractice ? 'Resume practice' : 'Practice run'}</button></div>
-  <fieldset class="travel-picker"><legend>Choose a new practice journey</legend><label>Destination <select data-setting="destination"><option value="nz" ${selection.destinationId==='nz'?'selected':''}>New Zealand</option>${DESTINATIONS.filter(d=>d.id!=='nz').map(d=>`<option value="${d.id}" ${selection.destinationId===d.id?'selected':''}>${escapeHtml(d.name)}</option>`).join('')}</select></label><label>Question pool <select data-setting="difficulty"><option value="easy" ${selection.difficulty==='easy'?'selected':''}>Easy</option><option value="challenge" ${selection.difficulty==='challenge'?'selected':''}>Challenge</option></select></label><button type="button" class="primary" data-action="fresh">Play new game</button><small>Fresh games are separate from your daily journey and resume after refresh.</small></fieldset>
-  <details><summary>How to take the long way</summary><p>You have 25 seconds per question. Wrong guesses cost nothing; your first correct answer locks the round. Close spellings are shown for you to confirm. The next question starts only when you choose to continue.</p><p>Rarer answers reveal different wildlife and take you further. Rarity is an editorial estimate, not live player statistics.</p><ul class="bands">${BANDS.map((b,i)=>`<li>${wildlifeIcon(i)}<span>${b.name}</span><strong>${b.km} km</strong></li>`).join('')}</ul><p>A new daily journey begins at midnight in New Zealand. Practice uses another day’s questions and never changes your streak. There are ${QUESTIONS.length} questions in the rotating bank.</p></details>
+  <fieldset class="travel-picker"><legend>Choose a new practice journey</legend><label>Destination <select data-setting="destination"><option value="nz" ${selection.destinationId==='nz'?'selected':''}>New Zealand</option>${DESTINATIONS.filter(d=>d.id!=='nz').map(d=>`<option value="${d.id}" ${selection.destinationId===d.id?'selected':''}>${escapeHtml(d.name)}</option>`).join('')}</select></label><label>Question pool <select data-setting="difficulty"><option value="easy" ${selection.difficulty==='easy'?'selected':''}>Easy</option><option value="challenge" ${selection.difficulty==='challenge'?'selected':''}>Challenge</option></select></label><button type="button" class="primary" data-action="fresh">Play new game</button><small>Overseas games mix 3 or 4 NZ questions with 4 or 3 local questions. Fresh games replace practice, keep your daily journey, and resume after refresh.</small></fieldset>
+  <details><summary>How to take the long way</summary><p>You have 25 seconds per question. Wrong guesses cost nothing; your first correct answer locks the round. Close spellings are shown for you to confirm. The next question starts only when you choose to continue.</p><p>Rarer answers reveal different wildlife and take you further. Rarity is an editorial estimate, not live player statistics.</p><ul class="bands">${BANDS.map((b,i)=>`<li>${wildlifeIcon(i)}<span>${b.name}</span><strong>${b.km} km</strong></li>`).join('')}</ul><p>A new daily journey begins at midnight in New Zealand. Practice uses another day’s questions and never changes your streak. There are ${QUESTIONS.length+EASY_NZ_QUESTIONS.length+TRAVEL_QUESTIONS.length} questions across the Easy, Challenge and travel pools.</p></details>
   <label class="toggle"><input type="checkbox" data-action="timer" ${settings.timed ? 'checked' : ''}> <span>25-second timer</span><small>Applies to new journeys. Saved rounds keep their original timer.</small></label></section>`;
 }
 function gameView() {
-  if(flightPending)return `<section class="flight-card"><p class="eyebrow">Boarding call</p><h1>Taking the long way overseas.</h1><p>Your questions begin after the flight lands.</p><button class="quiet" data-action="skip-flight">Skip flight</button></section>`;
+  if(flightPending)return `<section class="flight-card"><p class="eyebrow">Boarding call</p><h1>Taking the long way overseas.</h1><p>Your questions begin after the flight lands.</p><button class="quiet" data-action="skip-flight">Skip flight</button><button class="home" data-action="home">Save &amp; home</button></section>`;
   const j = journey(); const question = j.questions[game.index];
   if (game.phase === 'complete') return resultsView(j);
   if (game.phase === 'feedback') return feedbackView(j);
@@ -127,7 +130,7 @@ function feedbackView(j) {
 }
 function resultsView(j) {
   const km = totalKm(game); const landmarks = j.route.landmarks.filter(l => km >= l.km); const last = landmarks.at(-1);
-  return `<section class="results"><p class="eyebrow">${game.practice ? 'Practice complete' : 'Journey complete'}</p><h1>${km} km</h1><p class="lede">${last ? `You reached ${escapeHtml(last.name)}.` : 'You set off from the first marker.'}</p>${routeMarkup()}<div class="actions"><button class="primary" data-action="share">Share the route</button><button class="quiet" data-action="new">${game.practice ? 'Another practice run' : 'Return home'}</button></div><p class="copy-note" id="copy-note" role="status"></p><h2>Answer review</h2><ol class="review">${j.questions.map((q, i) => { const r = game.results[i]; const resultBand = r?.km ? BANDS[r.band] : null; return `<li><span>${i + 1}</span><div><strong>${escapeHtml(q.category)}</strong><p>${escapeHtml(q.prompt)}</p><p class="answer-review">${r?.km ? `${escapeHtml(r.answerText)} · ${r.km} km${resultBand ? ` · ${escapeHtml(resultBand.name)}` : ''}` : 'No distance scored'}</p><details><summary>Accepted answers</summary><p>${escapeHtml(q.answers.map(a => a.text).join(' / '))}</p></details></div></li>`; }).join('')}</ol></section>`;
+  return `<section class="results"><p class="eyebrow">${game.practice ? 'Practice complete' : 'Journey complete'}</p><h1>${km} km</h1><p class="lede">${last ? `You reached ${escapeHtml(last.name)}.` : 'You set off from the first marker.'}</p>${routeMarkup()}<div class="actions"><button class="primary" data-action="share">Share the route</button><button class="quiet" data-action="new">${game.practice ? 'Play new game' : 'Return home'}</button></div><p class="copy-note" id="copy-note" role="status"></p><h2>Answer review</h2><ol class="review">${j.questions.map((q, i) => { const r = game.results[i]; const resultBand = r?.km ? BANDS[r.band] : null; return `<li><span>${i + 1}</span><div><strong>${escapeHtml(q.category)}</strong><p>${escapeHtml(q.prompt)}</p><p class="answer-review">${r?.km ? `${escapeHtml(r.answerText)} · ${r.km} km${resultBand ? ` · ${escapeHtml(resultBand.name)}` : ''}` : 'No distance scored'}</p><details><summary>Accepted answers</summary><p>${escapeHtml(q.answers.map(a => a.text).join(' / '))}</p></details></div></li>`; }).join('')}</ol></section>`;
 }
 function escapeHtml(value = '') { const el = document.createElement('span'); el.textContent = String(value); return el.innerHTML.replaceAll('"', '&quot;'); }
 function render({animate=false}={}) {
@@ -135,8 +138,8 @@ function render({animate=false}={}) {
   main.innerHTML = `${storageProblem ? '<p class="storage-warning" role="alert">This browser cannot save your progress right now. You can still play this session.</p>' : ''}${game ? gameView() : landing()}`;
   bind();
   const mapJourney=game?journey():journeyForDate(nzDateKey());
-  if(game?.phase==='feedback'&&game.results.at(-1)?.km)travellerBand=game.results.at(-1).band;
-  journeyMap.update({route:mapJourney.route,km:game?totalKm(game):0,band:game?.phase==='feedback'?game.results.at(-1)?.band:travellerBand,animate,focus:!!game});
+  travellerBand=game?.results?.filter(result=>result.km).at(-1)?.band??null;
+  journeyMap.update({route:mapJourney.route,km:game?totalKm(game):0,band:game?.phase==='feedback'?game.results.at(-1)?.band:null,travellerBand,animate,focus:!!game});
   document.body.dataset.screen=flightPending?'flight':game?.phase || 'home';
   if (game?.phase === 'complete' && game.practice) {
     const home = document.createElement('button'); home.className='quiet'; home.textContent='Return home';
@@ -161,13 +164,13 @@ function bind() {
   document.querySelector('[data-action="practice"]')?.addEventListener('click', () => begin(true));
   document.querySelector('[data-action="fresh"]')?.addEventListener('click', () => begin(true,true));
   document.querySelector('[data-action="skip-flight"]')?.addEventListener('click', () => {journeyMap.cancelFlight?.();finishFlight();});
-  document.querySelector('[data-setting="destination"]')?.addEventListener('change',e=>{selection.destinationId=e.target.value;});
-  document.querySelector('[data-setting="difficulty"]')?.addEventListener('change',e=>{selection.difficulty=e.target.value;});
+  document.querySelector('[data-setting="destination"]')?.addEventListener('change',e=>{selection.destinationId=e.target.value;write(SELECTION_KEY,selection);});
+  document.querySelector('[data-setting="difficulty"]')?.addEventListener('change',e=>{selection.difficulty=e.target.value;write(SELECTION_KEY,selection);});
   document.querySelector('[data-action="timer"]')?.addEventListener('change', e => setSettings({ timed: e.target.checked }));
   document.querySelector('[data-action="skip"]')?.addEventListener('click', () => { game = skipRound(game); save(); notice = ''; render(); });
   document.querySelector('[data-action="next"]')?.addEventListener('click', () => { game = nextRound(game, Date.now()); if (game.phase === 'complete') recordCompletion(); save(); notice = ''; render(); });
   document.querySelectorAll('[data-action="home"]').forEach(button => button.addEventListener('click', () => { journeyMap.cancelFlight?.();flightPending=false;save(); write(ACTIVE_KEY,'home'); game = null; notice = ''; render(); }));
-  document.querySelector('[data-action="new"]')?.addEventListener('click', () => { const wasPractice=game.practice; if(wasPractice) clearSaved(true); game=null; notice=''; if(wasPractice) begin(true,true); else { write(ACTIVE_KEY,'home'); render(); } });
+  document.querySelector('[data-action="new"]')?.addEventListener('click', () => { const wasPractice=game.practice; if(wasPractice){selection={destinationId:game.destinationId||'nz',difficulty:game.difficulty||'easy'};write(SELECTION_KEY,selection);clearSaved(true);} game=null; notice=''; if(wasPractice) begin(true,true); else { write(ACTIVE_KEY,'home'); render(); } });
   document.querySelector('[data-action="share"]')?.addEventListener('click', copyShare);
   document.querySelector('#answer-form')?.addEventListener('submit', answer);
 }

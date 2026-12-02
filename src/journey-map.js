@@ -27,6 +27,7 @@ const path=points=>points.map((p,i)=>`${i?'L':'M'}${p.x.toFixed(2)},${p.y.toFixe
 const coastPaths=COAST.map(r=>path(r.map(p=>projectCoordinate(...p)))+'Z');
 const distance=(a,b)=>Math.hypot(b.x-a.x,b.y-a.y);
 const legStops={
+  'travel-nz':[[[175.28,-37.79],[175.6,-39.2],[175.61,-40.35]],[[174,-41.28],[173.69,-42.4]],[[170.48,-44.0],[169.2,-44.7]],[[168.35,-46.41]]],
   'cape-to-bluff':[[[173.26,-35.13],[173.95,-35.72],[174.45,-36.42]],[[175.28,-37.79],[175.24,-38.34],[175.39,-38.89]],[[175.81,-39.48],[175.61,-40.35],[175.02,-40.85]],[[174,-41.28],[173.69,-42.4],[172.63,-43.53],[170.48,-44.0],[169.2,-44.7],[168.66,-45.03],[168.35,-46.41]]],
   alpine:[[[171.61,-43.32],[170.5,-44.0]],[[170.09,-44.25],[169.97,-44.48]],[[169.54,-44.75]],[[168.66,-45.03],[167.72,-45.41],[168.0,-44.99]]],
   'east-coast':[[[177.82,-38.45],[177.47,-38.15]],[],[[176.74,-37.89]],[[175.85,-37.38],[175.55,-37.14]]],
@@ -108,8 +109,8 @@ export function createJourneyMap(host){
     const box=cameraBounds(route,focus);svg.setAttribute('viewBox',box.join(' '));
     const full=path(routeGeometry(route).flat());
     const overseas=route.country&&route.country!=='nz';
-    foreign.innerHTML=overseas?`<rect x="0" y="0" width="850" height="960" class="foreign-ocean"/>${(WORLD_COASTS[route.country]||[]).map(r=>`<path class="foreign-land" d="${foreignPath(route,r)}"/>`).join('')}`:'';
-    svg.setAttribute('aria-label',overseas?`Illustrated map of ${route.country} route`:'Illustrated map of Aotearoa New Zealand');
+    foreign.innerHTML=overseas?`<rect x="-2000" y="-2000" width="5000" height="5000" class="foreign-ocean"/>${(WORLD_COASTS[route.country]||[]).map(r=>`<path class="foreign-land" d="${foreignPath(route,r)}"/>`).join('')}`:'';
+    svg.setAttribute('aria-label',overseas?`Illustrated map of ${{au:'Australia',jp:'Japan',uk:'United Kingdom'}[route.country]} route`:'Illustrated map of Aotearoa New Zealand');
     routes.innerHTML=`<path d="${full}" class="route-underlay"/><path d="${full}" class="route-future"/><path class="route-glow"/><path class="route-gold"/>`;
     const scale=Math.max(.6,box[2]/650),labels=[];
     markers.innerHTML=route.landmarks.map((m,i)=>{
@@ -125,15 +126,15 @@ export function createJourneyMap(host){
     routes.querySelector('.route-gold').setAttribute('d',d);routes.querySelector('.route-glow').setAttribute('d',d);
     traveller.setAttribute('transform',`translate(${current.point.x} ${current.point.y})`);
     const art=traveller.querySelector('.traveller-art');
-    art.innerHTML=currentBand==null?'<circle r="7" fill="#edbd65" stroke="#fff2bc" stroke-width="1.5"/><path d="m0-4 3 7-3-1-3 1Z" fill="#183a2c"/>':`<g transform="translate(-12 -12) scale(.24)">${wildlifeShapes[currentBand]}</g>`;
+    art.innerHTML=currentBand==null?'<circle r="7" fill="#edbd65" stroke="#fff2bc" stroke-width="1.5"/><path d="m0-4 3 7-3-1-3 1Z" fill="#183a2c"/>':`<g transform="translate(-19 -19) scale(.38)">${wildlifeShapes[currentBand]}</g>`;
     markers.querySelectorAll('.map-marker').forEach(m=>m.classList.toggle('reached',km>=Number(m.dataset.km)));
     host.querySelector('.map-caption-distance').textContent=`${Math.round(km)} / 700 GAME KM`;
     host.dataset.km=String(Math.round(km));previousKm=km;
   }
   function showReward(band){reward.innerHTML=band==null?'':`${wildlifeIcon(band)}<span>A WILD ENCOUNTER<strong>${['Tūī','Pīwakawaka','Kererū','Takahē','Kākāpō','Tuatara'][band]}</strong></span>`;}
-  function update({route,km=0,band=null,animate=false,focus=false}={}){
+  function update({route,km=0,band=null,travellerBand=null,animate=false,focus=false}={}){
     if(!route?.landmarks)return;cancelAnimationFrame(frame);
-    const target=clamp(Number(km)||0,0,700),same=previousRoute?.id===route.id;if(band!=null)currentBand=clamp(Number(band),0,5);
+    const target=clamp(Number(km)||0,0,700),same=previousRoute?.id===route.id;currentBand=travellerBand==null?null:clamp(Number(travellerBand),0,5);host.dataset.traveller=currentBand==null?'none':['tui','fantail','kereru','takahe','kakapo','tuatara'][currentBand];
     if(!same||lastFocus!==focus){drawRoute(route,focus);lastFocus=focus;}
     const canMove=animate&&same&&target>previousKm&&!reduced();
     if(!canMove){paint(route,target);showReward(band);previousRoute=route;a11y.textContent=`${route.name}: ${target} kilometres travelled.`;host.dataset.animating='false';return;}
@@ -142,6 +143,6 @@ export function createJourneyMap(host){
     frame=requestAnimationFrame(step);
   }
   function cancelFlight(){clearTimeout(flightTimer);host.querySelector('.flight-overlay')?.remove();}
-  function flight({destinationId,onComplete}={}){cancelFlight();if(reduced()){onComplete?.();return;}const dest={au:[134,-25,'Australia'],jp:[138,36,'Japan'],uk:[-2,54,'United Kingdom']}[destinationId];if(!dest){onComplete?.();return;}const p=([lon,lat])=>[20+(lon+180)/360*760,30+(90-lat)/180*400],from=p([174,-41]),to=p(dest),cx=(from[0]+to[0])/2,cy=Math.min(from[1],to[1])-90;const rings=WORLD_OVERVIEW.map(r=>`<path d="${r.map(([lon,lat],i)=>`${i?'L':'M'}${p([lon,lat]).join(' ')}`).join(' ')}Z"/>`).join('');const overlay=document.createElement('div');overlay.className='flight-overlay';overlay.innerHTML=`<span>LEAVING AOTEAROA → ${dest[2].toUpperCase()}</span><svg viewBox="0 0 800 460" aria-label="Flight from New Zealand to ${dest[2]}"><g class="world-coasts">${rings}</g><path class="flight-arc" d="M${from} Q${cx} ${cy} ${to}"/><circle cx="${from[0]}" cy="${from[1]}" r="5"/><circle cx="${to[0]}" cy="${to[1]}" r="5"/><text x="${from[0]+8}" y="${from[1]+16}">NZ</text><text x="${to[0]+8}" y="${to[1]+16}">${dest[2]}</text><text class="flight-plane" x="${from[0]}" y="${from[1]}">✈</text></svg><button type="button" class="quiet flight-skip">Skip flight</button>`;host.append(overlay);overlay.querySelector('.flight-skip').addEventListener('click',()=>{cancelFlight();onComplete?.();});flightTimer=setTimeout(()=>{overlay.remove();onComplete?.();},2600);}
+  function flight({destinationId,onComplete}={}){cancelFlight();if(reduced()){onComplete?.();return;}const dest={au:[134,-25,'Australia'],jp:[138,36,'Japan'],uk:[-2,54,'United Kingdom']}[destinationId];if(!dest){onComplete?.();return;}const p=([lon,lat])=>[20+(lon+180)/360*760,30+(90-lat)/180*400],from=p([174,-41]),to=p(dest),cx=(from[0]+to[0])/2,cy=Math.min(from[1],to[1])-90;const rings=WORLD_OVERVIEW.map(r=>`<path d="${r.map(([lon,lat],i)=>`${i?'L':'M'}${p([lon,lat]).join(' ')}`).join(' ')}Z"/>`).join('');const overlay=document.createElement('div');overlay.className='flight-overlay';overlay.innerHTML=`<span>LEAVING AOTEAROA → ${dest[2].toUpperCase()}</span><svg viewBox="0 0 800 460" aria-label="Flight from New Zealand to ${dest[2]}"><g class="world-coasts">${rings}</g><path class="flight-arc" d="M${from} Q${cx} ${cy} ${to}"/><circle cx="${from[0]}" cy="${from[1]}" r="5"/><circle cx="${to[0]}" cy="${to[1]}" r="5"/><text x="${from[0]+8}" y="${from[1]+16}">NZ</text><text x="${to[0]+8}" y="${to[1]+16}">${dest[2]}</text><g class="flight-aircraft"><path d="M16 0 3-4-8-16-13-16-6-3-16-3-21-9-24-9-21 0-24 9-21 9-16 3-6 3-13 16-8 16 3 4Z" fill="#edc369" stroke="#173c36" stroke-width="1"/><animateMotion dur="2.5s" fill="freeze" rotate="auto" path="M${from} Q${cx} ${cy} ${to}"/></g></svg><button type="button" class="quiet flight-skip">Skip flight</button>`;host.append(overlay);overlay.querySelector('.flight-skip').addEventListener('click',()=>{cancelFlight();onComplete?.();});flightTimer=setTimeout(()=>{overlay.remove();onComplete?.();},2600);}
   return{update,flight,cancelFlight,destroy(){cancelAnimationFrame(frame);cancelFlight();host.innerHTML='';}};
 }
