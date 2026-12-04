@@ -39,3 +39,7 @@ For code/content changes, run the relevant checks and tests, then build. Exercis
 Reuse a suitable checkout and use `codex/` branches for new work. Inspect working-tree changes before committing; preserve unrelated user work. Keep PR titles/descriptions aligned with final scope, include validation and material limitations, and update the README roadmap when milestones are completed. Do not treat this file as standing authorization to merge or publish.
 
 The Pages workflow checks PRs and deploys successful builds on `main`; see PUBLISHING.md. Do not claim the site is live based only on a successful build or an enabled Pages setting—verify deployment. Earlier work used Terra 5.6 subagents at the user's request; follow the current user's delegation instructions rather than assuming agents are always required.
+
+## AI workflow
+
+Follow `AI-WORKFLOW.md` in this repo for planning, picking up issues (labels `ai:inbox`, `ai:current`, `ai:backlog`, `ai:doing`, `ai:review`), progress reports and keeping `STATUS.md` up to date.
