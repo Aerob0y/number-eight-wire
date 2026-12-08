@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Number Eight Wire">
+  <!-- Original artwork: a loop of fencing wire bent into an 8, on pine green. Content sits inside the maskable safe zone. -->
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#1d4a3e"/><stop offset="1" stop-color="#0b2a26"/></radialGradient>
+    <linearGradient id="wire" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe2a0"/><stop offset=".55" stop-color="#e9b85c"/><stop offset="1" stop-color="#b9843a"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <path d="M112 372 H400" stroke="#2f5a48" stroke-width="10" stroke-linecap="round"/>
+  <rect x="128" y="332" width="14" height="64" rx="3" fill="#6b5a3c"/>
+  <rect x="370" y="332" width="14" height="64" rx="3" fill="#6b5a3c"/>
+  <path d="M256 254 C 196 254 170 214 170 182 C 170 142 206 116 256 116 C 306 116 342 142 342 182 C 342 214 316 254 256 254 C 190 254 158 296 158 338 C 158 384 200 412 256 412 C 312 412 354 384 354 338 C 354 296 322 254 256 254 Z"
+        fill="none" stroke="url(#wire)" stroke-width="30" stroke-linejoin="round" transform="translate(0 -14)"/>
+  <path d="M236 228 L276 254" stroke="#fff3cf" stroke-width="7" stroke-linecap="round" opacity=".55"/>
+</svg>

@@ -57,6 +57,7 @@ Open http://127.0.0.1:5173. Set `PORT` to use another port. The build copies the
 - Wrong guesses cost nothing. Close spellings offer confirmation buttons; choosing a suggestion submits that answer. Case, macrons and common aliases are accepted.
 - Timed rounds have absolute deadlines, including when a tab is hidden. Timer-free play is available for new games.
 - Progress and drafts are stored in this browser; clearing site data removes them. There is no account/cloud sync.
+- The game can be installed as a home-screen app (Add to Home Screen on iPhone, Install app on Android or desktop Chrome). After one visit it opens offline; a new release shows the next time it's opened online.
 - Game kilometres are scores. Routes are illustrated journeys, not driving directions or measured travel distances.
 
 ## Question suggestions
