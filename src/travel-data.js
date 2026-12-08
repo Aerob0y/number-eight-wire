@@ -1,3 +1,4 @@
+import { TRAVEL_QUESTIONS_2 } from './questions-travel-2.js';
 const q=(id,country,category,prompt,scope,source,rows)=>({id,country,category,difficulty:'easy',prompt,scope,source,answers:rows.map(([text,band,...aliases],i)=>({id:`${id}-${i}`,text,band,aliases}))});
 const r=(id,name,country,landmarks)=>({id,name,country,landmarks:landmarks.map(([name,km,lon,lat])=>({name,km,lon,lat}))});
 export const DESTINATIONS=[
@@ -67,3 +68,4 @@ export const TRAVEL_QUESTIONS=[
  q('uk-mountains','uk','Geography','Name the highest mountain in the UK or the highest mountain in Wales.','Give the mountain name.','https://www.nationalparks.uk/',[['Ben Nevis',2],['Yr Wyddfa',5,'Snowdon']]),
  q('uk-sports','uk','Sport','Name a sport played at Wimbledon or Lord’s.','Give the sport name.',UK,[['tennis',2],['cricket',5]])
 ];
+TRAVEL_QUESTIONS.push(...TRAVEL_QUESTIONS_2);

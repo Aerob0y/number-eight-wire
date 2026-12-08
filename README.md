@@ -69,7 +69,7 @@ The endpoint limits body size and requests per IP, rejects cross-origin submissi
 
 ## Content and assets
 
-The Challenge bank contains 105 questions across seven categories. The additional Easy/travel bank contains 56 questions: 14 NZ and 14 each for Australia, Japan and the UK. Each question records its scope and reference URL. The bank is finite; repeat play can revisit individual questions.
+The Challenge bank contains 105 questions across seven categories. The additional Easy/travel bank contains 86 questions: 14 NZ and 24 each for Australia, Japan and the UK. Each question records its scope and reference URL. The bank is finite; repeat play can revisit individual questions.
 
 Coastlines use public-domain [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/) data. Wildlife, terrain and landmark SVG artwork is original to this project. Fonts are requested from Google Fonts with system fallbacks. No Boreen source code, branding, illustrations or recordings are bundled.
 

@@ -10,11 +10,12 @@ A welcoming daily New Zealand trivia road trip: seven questions, native wildlife
 - [x] GitHub Pages workflow: checks on PRs, deploys from `main`
 - [ ] Publish the first release: merged and deployed; live smoke test still to do (check)
 - [ ] Daily freshness: no-repeat daily schedule in review (#4); more Easy NZ questions next (#5)
-- [ ] Review and expand the content: Māori spelling, citations, bigger easy pools (14 questions per country today)
+- [ ] Review and expand the content: Māori spelling, citations, bigger easy pools (14 Easy NZ questions; 24 per overseas country once #11 merges)
 - [ ] Receive online question suggestions: needs a hosted backend and a review workflow
 - [ ] Release edge-case checks: NZ midnight rollover, clipboard failure, reduced motion, static submission fallback
 
 ## Done recently
+- 2026-12-08: Australia, Japan and UK pools grown from 14 to 24 questions each, with answer-specific sources (#11, PR open)
 - 2026-12-08: Daily journey now walks through the Easy NZ pool with no repeats inside floor(pool / 7) days, from 9 December (#4, PR open)
 - 2026-12-07: Improvement plan written ([plan](docs/plans/game-improvements.md)); 15 issues filed as `ai:backlog`
 - 2026-12-04: AI workflow added; Pages deployed again from `main`
