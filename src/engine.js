@@ -269,10 +269,22 @@ export function nextRound(game, now = Date.now()) {
 }
 
 export function totalKm(game) { return game.results.reduce((sum, result) => sum + (Number(result.km) || 0), 0); }
-export function shareText(game) {
-  const marks = game.results.map((result) => result.skipped || result.timedOut ? '⬜' : (BANDS[result.band]?.emoji ?? '⬜')).join('');
-  const mode = [game.practice && 'Practice', !game.timed && 'Timer off'].filter(Boolean).join(' · ');
-  return `Number Eight Wire${mode ? ` — ${mode}` : ''}\n${game.date} · ${totalKm(game)}/700 km\n${marks}`;
+export const SITE_URL = 'https://aerob0y.github.io/number-eight-wire/';
+function shareDate(dateKey) {
+  return new Intl.DateTimeFormat('en-NZ', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }).format(new Date(`${dateKey}T00:00:00Z`)).replace(/,/g, '');
+}
+/** Spoiler-free result: one wildlife mark per round (⬜ for none), total km, furthest stop and the link. Never answers. */
+export function shareText(game, { url = SITE_URL } = {}) {
+  const km = totalKm(game);
+  const marks = game.results.map((result) => result.skipped || result.timedOut || !result.km ? '⬜' : (BANDS[result.band]?.emoji ?? '⬜')).join('');
+  const destination = game.destinationId && game.destinationId !== 'nz' ? DESTINATIONS.find((item) => item.id === game.destinationId)?.name : null;
+  // Practice games borrow a neighbouring day's questions, so only the daily shows its date.
+  const heading = ['Number Eight Wire', game.practice ? 'Practice' : shareDate(game.date), destination, !game.timed && 'Timer off'].filter(Boolean).join(' · ');
+  let stops = [];
+  try { stops = journeyForGame(game).route.landmarks; } catch { /* partial or legacy record: skip the landmark line */ }
+  const reached = stops.filter((stop) => km >= stop.km).at(-1);
+  const progress = !reached ? null : km >= 700 ? `Made it all the way to ${reached.name}! 🏁` : reached.km === 0 ? `Set off from ${reached.name}` : `Reached ${reached.name} 🚐`;
+  return [heading, `${marks} ${km}/700 km`, progress, url].filter(Boolean).join('\n');
 }
 
 /** Count consecutive completed NZ calendar dates ending today. */
