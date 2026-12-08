@@ -1,8 +1,8 @@
 # Publishing with GitHub Pages
 
-This repository is public and GitHub Pages has been enabled with **GitHub Actions** as its publishing source. The first publish will occur after this pull request is merged to `main`; its expected address is [https://aerob0y.github.io/number-eight-wire/](https://aerob0y.github.io/number-eight-wire/). See [GitHub’s Pages workflow documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+This repository is public and GitHub Pages publishes with **GitHub Actions**. The first release (PR #1) was merged on 2 December 2026, and every merge to `main` since has been deployed by the workflow to [https://aerob0y.github.io/number-eight-wire/](https://aerob0y.github.io/number-eight-wire/). A full smoke test of the live site is tracked in #13. See [GitHub’s Pages workflow documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
-## One-time setup
+## How the workflow runs
 
 The checked-in workflow runs syntax checks, tests, and the static build on every pull request. A merge to `main` deploys the `dist` artifact only after that build succeeds. You can also use **Run workflow** from the Actions page on `main` to deploy manually.
 

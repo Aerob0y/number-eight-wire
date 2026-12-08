@@ -34,7 +34,7 @@ Fix the daily selector first, because more questions alone won't stop day-to-day
 - [ ] Grow the Australia, Japan and UK question pools (#11)
 
 ### 3. Release polish
-- [ ] Bring the README roadmap and PUBLISHING.md up to date (#12, high priority, quick)
+- [x] Bring the README roadmap and PUBLISHING.md up to date (#12, high priority, quick; PR open)
 - [ ] Smoke-test the live site and release edge cases (#13)
 - [ ] Run an accessibility pass on the game screens (#14)
 

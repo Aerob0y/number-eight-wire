@@ -15,7 +15,8 @@ A welcoming daily New Zealand trivia road trip: seven questions, native wildlife
 - [ ] Release edge-case checks: NZ midnight rollover, clipboard failure, reduced motion, static submission fallback
 
 ## Done recently
-- 2026-12-08: Daily journey now walks through the Easy NZ pool with no repeats inside floor(pool / 7) days, from 9 December (#4, PR open)
+- 2026-12-08: README roadmap and PUBLISHING.md brought up to date; the roadmap now points at the improvement plan (#12, PR open)
+- 2026-12-08: Daily journey now walks through the Easy NZ pool with no repeats inside floor(pool / 7) days, from 9 December (#4, merged)
 - 2026-12-07: Improvement plan written ([plan](docs/plans/game-improvements.md)); 15 issues filed as `ai:backlog`
 - 2026-12-04: AI workflow added; Pages deployed again from `main`
 - 2026-12-02: First release merged (PR #1) and deployed to GitHub Pages
@@ -30,9 +31,7 @@ A welcoming daily New Zealand trivia road trip: seven questions, native wildlife
 - Then: manual checks of the release edge cases above
 
 ## Blockers and decisions for Michael
-- Review the daily schedule PR (#4). Its start date is 9 December; move it to the day after merging if you prefer.
 - Choose where online question suggestions should be stored (the site is static, so it needs a separate backend).
-- The README roadmap still says PR #1 is awaiting merge; it was merged on 2 December (check and update the README).
 
 ## Screenshots
 ![Start screen](docs/status/start.png)

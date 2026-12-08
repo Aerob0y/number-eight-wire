@@ -6,30 +6,34 @@ A New Zealand trivia road trip, inspired by [Boreen](https://boreen.ie/), with o
 
 The goal is an approachable daily trivia game with Kiwi roots: discover places and wildlife, earn distance through knowledge, and take fresh practice trips at home or abroad. Keep the game easy to start, usable on phones, and forgiving of spelling mistakes. Overseas journeys retain roughly equal NZ and destination content.
 
-This is the current roadmap, updated **2 December 2026**. The first release is implemented on `codex/new-zealand-game` in [PR #1](https://github.com/Aerob0y/number-eight-wire/pull/1), which is ready for review but not yet merged at this update. The repository is public and GitHub Pages is configured for Actions; the first deployment awaits merge to `main`.
+This is the current roadmap, updated **8 December 2026**. The first release ([PR #1](https://github.com/Aerob0y/number-eight-wire/pull/1)) was merged on 2 December 2026. The Pages workflow deploys every merge to `main` to [https://aerob0y.github.io/number-eight-wire/](https://aerob0y.github.io/number-eight-wire/). [STATUS.md](STATUS.md) is the short project summary; the detailed backlog is the [game improvement plan](docs/plans/game-improvements.md), with one GitHub issue per task.
 
 ### Completed
 
+- First release merged and deployed to GitHub Pages; PRs are checked and merges to `main` are published automatically.
 - Seven-round daily and practice games, six wildlife scoring bands, results, sharing and local streaks.
 - Saved-game validation and compatibility, absolute timers, timer-off play, aliases/macrons and confirmed typo suggestions.
 - Illustrated NZ and overseas maps, route milestones, moving wildlife rewards, departure flights and reduced-motion handling.
 - NZ, Australia, Japan and UK destinations, mixed-country questions, Easy/Challenge selection and fresh seeded practice games.
-- 161 questions: 105 Challenge and 56 introductory/travel questions.
+- 161 questions: 105 Challenge and 56 Easy/travel (14 Easy NZ, plus 14 each for Australia, Japan and the UK).
 - Question-suggestion form, validated local server inbox, and an honest draft/download fallback for static hosting.
-- PR checks and a Pages workflow that builds and deploys changes merged to `main`.
 
-The latest implementation validation passed 30 automated tests, syntax checks for 26 JavaScript files, a static build and GitHub PR checks. Browser checks covered play, route movement, flights, typo confirmation, save/resume, responsive layouts and local submissions. This is a recorded baseline, not a substitute for checking subsequent changes.
+The daily journey is a New Zealand game drawn from the **Easy NZ pool** (14 questions at this update). From 9 December 2026 it walks through the pool so no question repeats within `floor(pool / 7)` days (#4); with 14 questions that is only 2 days, so the pool is being grown (#5, #6). Challenge questions appear only in practice games.
 
 ### Next work, in priority order
 
-1. **Publish the first release.** Review and merge PR #1, verify the Pages deployment, and smoke-test assets and gameplay under the repository URL. See [PUBLISHING.md](PUBLISHING.md) for deployment and rollback.
-2. **Review and expand the content.** Check factual answer coverage, Māori spelling, regional wording and answer-specific citations. Expand the easy pools beyond 14 questions per country to reduce repetition. Keep rarity estimates clearly labelled as editorial.
-3. **Receive online suggestions.** Choose and deploy a persistent backend compatible with the public site. Add a practical review/approve/reject/correct workflow; only deliberately approved content enters a release. The current local inbox is not an online moderation service.
-4. **Finish release edge-case checks.** Manually exercise NZ midnight rollover, clipboard failure, reduced motion and the deployed static submission fallback. Some of these paths have code/test coverage but have not been manually verified end to end.
+The [game improvement plan](docs/plans/game-improvements.md) holds the full list and its issues. In short:
+
+1. **Daily freshness.** The no-repeat daily schedule is done (#4). Next: add 40 Easy NZ questions in two batches (#5, #6), and make the daily get harder towards the end (#7).
+2. **Content quality.** Answer-specific citations (#8), automated content checks in `npm run check` (#9), a Māori-language and local editorial review pack (#10), and bigger Australia, Japan and UK pools (#11).
+3. **Release polish.** Keep these docs current (#12), smoke-test the live site and the release edge cases: NZ midnight rollover, clipboard failure, reduced motion and the static submission fallback (#13), and an accessibility pass (#14).
+4. **Player features that need no backend.** Suggestions via a GitHub issue form (#15), better share text (#16), installing on phones (#17) and a daily archive (#18).
+
+Receiving suggestions directly on the site still needs a persistent backend and a review workflow; only deliberately approved content enters a release.
 
 ### Later options, not committed release scope
 
-Accounts and cross-device saves; a browsable daily archive; real aggregate answer-popularity statistics; leagues and server-side answer validation; more destinations; richer landmark animation and optional sound. Competitive features require shared persistence and server-side validation first, because answers currently ship to the browser. Prioritise content quality and reliable play before these additions.
+Accounts and cross-device saves; real aggregate answer-popularity statistics; leagues and server-side answer validation; more destinations; richer landmark animation and optional sound. Competitive features require shared persistence and server-side validation first, because answers currently ship to the browser. Prioritise content quality and reliable play before these additions.
 
 [AGENTS.md](AGENTS.md) contains contributor/agent guidance. [PLAN.md](PLAN.md), [VISUALS-PLAN.md](VISUALS-PLAN.md) and [TRAVEL-PLAN.md](TRAVEL-PLAN.md) preserve the design and implementation plans for earlier phases; their historical status sections are not the current backlog.
 
@@ -48,7 +52,7 @@ Open http://127.0.0.1:5173. Set `PORT` to use another port. The build copies the
 
 ## Play
 
-- Daily games use the date in `Pacific/Auckland`. Saved daily games retain their original selection; practice never changes the streak.
+- Daily games use the date in `Pacific/Auckland` and draw seven questions from the Easy NZ pool, without repeating recent days. Saved daily games retain their original selection; practice never changes the streak.
 - Choose New Zealand, Australia, Japan or the United Kingdom. Overseas games mix three or four NZ questions with four or three destination questions.
 - Easy uses a separate introductory pool. Challenge draws NZ questions from the original expanded bank; overseas questions remain introductory.
 - **Play new game** creates a fresh seeded practice game. Resume continues the saved game. New games replace only the practice slot.
@@ -77,4 +81,4 @@ See `TRAVEL-PLAN.md`, `VISUALS-PLAN.md`, `CONTENT.md`, and `TRAVEL-CONTENT.md` f
 
 ## Prototype boundaries
 
-This is a playable prototype with a configured publishing flow; see the dated status above for release progress. Content still benefits from local editorial and Māori-language review before a public launch. Answers ship to the browser and saves are convenience storage, so this is not a tamper-proof competition platform. Accounts, leagues, measured answer popularity and a moderation dashboard are outside the current implementation.
+This is a playable prototype, published on GitHub Pages; see the dated status above for release progress. Content still benefits from local editorial and Māori-language review before a public launch. Answers ship to the browser and saves are convenience storage, so this is not a tamper-proof competition platform. Accounts, leagues, measured answer popularity and a moderation dashboard are outside the current implementation.
