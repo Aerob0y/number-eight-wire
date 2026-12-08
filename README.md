@@ -67,6 +67,8 @@ The local Node server accepts `POST /api/questions`, validates the payload and a
 
 The endpoint limits body size and requests per IP, rejects cross-origin submissions, and confirms only after writing to disk. A public deployment needs a persistent writable data volume and the Node endpoint (or an equivalent hosted API). A static-only deployment offers a clearly labelled draft download instead of claiming successful submission. Drafts are retained locally when possible.
 
+On the public GitHub Pages site, where the endpoint can't run, **Send via GitHub** opens a prefilled issue using the form in `.github/ISSUE_TEMPLATE/question-suggestion.yml`. Players need a GitHub account, and the issue is public. New suggestions get the `suggestion` label, which keeps them out of the `ai:` trays until Michael reviews them; nothing is published automatically. The draft download stays available as an alternative.
+
 ## Content and assets
 
 The Challenge bank contains 105 questions across seven categories. The additional Easy/travel bank contains 56 questions: 14 NZ and 14 each for Australia, Japan and the UK. Each question records its scope and reference URL. The bank is finite; repeat play can revisit individual questions.

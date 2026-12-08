@@ -15,3 +15,21 @@ export function validateSubmission(value){
   if(new Set(keys).size!==keys.length)errors.push('Each answer must be distinct; remove spelling duplicates.');
   return errors.length?{ok:false,errors}:{ok:true,value:{country,category,prompt,scope,source,answers}};
 }
+
+/** GitHub issue form used by the static site, where the submission endpoint can't run. */
+export const SUGGESTION_ISSUE_NEW='https://github.com/Aerob0y/number-eight-wire/issues/new';
+export const SUGGESTION_TEMPLATE='question-suggestion.yml';
+/** Prefilled link to the issue form. Field names match the ids in .github/ISSUE_TEMPLATE/question-suggestion.yml. */
+export function suggestionIssueUrl(value){
+  const url=new URL(SUGGESTION_ISSUE_NEW);
+  const prompt=String(value.prompt??'').trim();
+  url.searchParams.set('template',SUGGESTION_TEMPLATE);
+  url.searchParams.set('title',`Question suggestion: ${prompt.length>80?`${prompt.slice(0,79)}…`:prompt}`);
+  if(Object.hasOwn(SUBMISSION_COUNTRIES,value.country??''))url.searchParams.set('country',SUBMISSION_COUNTRIES[value.country]);
+  if(CATEGORY_NAMES.includes(value.category))url.searchParams.set('category',value.category);
+  url.searchParams.set('prompt',prompt);
+  url.searchParams.set('scope',String(value.scope??'').trim());
+  url.searchParams.set('answers',(Array.isArray(value.answers)?value.answers:[]).join('\n'));
+  url.searchParams.set('source',String(value.source??'').trim());
+  return url.href;
+}

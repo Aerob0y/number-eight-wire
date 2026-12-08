@@ -1,0 +1,63 @@
+name: Question suggestion
+description: Suggest a trivia question for Number Eight Wire. Suggestions are reviewed before anything is added to the game.
+title: "Question suggestion: "
+labels: ["suggestion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting a question. Good questions have several distinct right answers, clear limits on what counts, and a reliable reference.
+        This issue is public. Please don't include personal details. Nothing is added to the game until it has been reviewed.
+  - type: dropdown
+    id: country
+    attributes:
+      label: Country
+      options:
+        - New Zealand
+        - Australia
+        - Japan
+        - United Kingdom
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Kiwi life
+        - Geography
+        - Music and entertainment
+        - History
+        - Sport
+        - Culture and language
+        - Nature and general knowledge
+    validations:
+      required: true
+  - type: input
+    id: prompt
+    attributes:
+      label: Question
+      placeholder: Name a…
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: What counts as an answer?
+      description: Set clear limits, such as a year or a defined group.
+    validations:
+      required: true
+  - type: textarea
+    id: answers
+    attributes:
+      label: Accepted answers, one per line
+      description: At least two different answers.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Reference link
+      placeholder: https://…
+    validations:
+      required: true

@@ -11,10 +11,11 @@ A welcoming daily New Zealand trivia road trip: seven questions, native wildlife
 - [ ] Publish the first release: merged and deployed; live smoke test still to do (check)
 - [ ] Daily freshness: no-repeat daily schedule in review (#4); more Easy NZ questions next (#5)
 - [ ] Review and expand the content: Māori spelling, citations, bigger easy pools (14 questions per country today)
-- [ ] Receive online question suggestions: needs a hosted backend and a review workflow
+- [ ] Receive online question suggestions: GitHub issue form in review (#15); a hosted backend only if a GitHub account is too much to ask
 - [ ] Release edge-case checks: NZ midnight rollover, clipboard failure, reduced motion, static submission fallback
 
 ## Done recently
+- 2026-12-08: Players on the live site can send question suggestions as a prefilled GitHub issue (needs a GitHub account; labelled `suggestion` for review). Draft download kept (#15, PR open)
 - 2026-12-08: Daily journey now walks through the Easy NZ pool with no repeats inside floor(pool / 7) days, from 9 December (#4, PR open)
 - 2026-12-07: Improvement plan written ([plan](docs/plans/game-improvements.md)); 15 issues filed as `ai:backlog`
 - 2026-12-04: AI workflow added; Pages deployed again from `main`
@@ -26,12 +27,12 @@ A welcoming daily New Zealand trivia road trip: seven questions, native wildlife
 - Next: add Easy NZ questions (#5). With only 14, the new schedule can only promise 2 days without repeats, so the daily alternates between two sets of 7. Once #5 is merged, add a second era to `DAILY_SCHEDULE` in `src/engine.js` with the larger pool
 - Then: play the live site on a phone and a desktop (#13)
 - Then: editorial review of the 161 questions, then add easy questions for each country
-- Then: choose a backend for online suggestions
+- Then: review incoming `suggestion` issues
 - Then: manual checks of the release edge cases above
 
 ## Blockers and decisions for Michael
 - Review the daily schedule PR (#4). Its start date is 9 December; move it to the day after merging if you prefer.
-- Choose where online question suggestions should be stored (the site is static, so it needs a separate backend).
+- Online suggestions now go to GitHub issues labelled `suggestion` (#15). Decide whether needing a GitHub account is acceptable, or whether a hosted form is worth adding later.
 - The README roadmap still says PR #1 is awaiting merge; it was merged on 2 December (check and update the README).
 
 ## Screenshots
