@@ -137,9 +137,10 @@ function render({animate=false}={}) {
   clearInterval(interval); notice = notice || '';
   main.innerHTML = `${storageProblem ? '<p class="storage-warning" role="alert">This browser cannot save your progress right now. You can still play this session.</p>' : ''}${game ? gameView() : landing()}`;
   bind();
-  const mapJourney=game?journey():journeyForDate(nzDateKey());
+  // Home previews the route today's daily journey uses (the NZ destination route since 2 December).
+  const mapRoute=game?journey().route:DESTINATIONS.find(d=>d.id==='nz').route;
   travellerBand=game?.results?.filter(result=>result.km).at(-1)?.band??null;
-  journeyMap.update({route:mapJourney.route,km:game?totalKm(game):0,band:game?.phase==='feedback'?game.results.at(-1)?.band:null,travellerBand,animate,focus:!!game});
+  journeyMap.update({route:mapRoute,km:game?totalKm(game):0,band:game?.phase==='feedback'?game.results.at(-1)?.band:null,travellerBand,animate,focus:!!game});
   document.body.dataset.screen=flightPending?'flight':game?.phase || 'home';
   if (game?.phase === 'complete' && game.practice) {
     const home = document.createElement('button'); home.className='quiet'; home.textContent='Return home';
