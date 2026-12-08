@@ -10,11 +10,12 @@ A welcoming daily New Zealand trivia road trip: seven questions, native wildlife
 - [x] GitHub Pages workflow: checks on PRs, deploys from `main`
 - [ ] Publish the first release: merged and deployed; live smoke test still to do (check)
 - [ ] Daily freshness: no-repeat daily schedule in review (#4); more Easy NZ questions next (#5)
-- [ ] Review and expand the content: Māori spelling, citations, bigger easy pools (14 questions per country today)
+- [ ] Review and expand the content: Māori spelling, citations, bigger easy pools (14 questions per country today). Automated content lint in review (#9)
 - [ ] Receive online question suggestions: needs a hosted backend and a review workflow
 - [ ] Release edge-case checks: NZ midnight rollover, clipboard failure, reduced motion, static submission fallback
 
 ## Done recently
+- 2026-12-08: Content lint added to `npm run check` and `npm test`: duplicate IDs and prompts, duplicate answers, clashing aliases, generic source links, missing macrons (#9, in review)
 - 2026-12-08: Daily journey now walks through the Easy NZ pool with no repeats inside floor(pool / 7) days, from 9 December (#4, PR open)
 - 2026-12-07: Improvement plan written ([plan](docs/plans/game-improvements.md)); 15 issues filed as `ai:backlog`
 - 2026-12-04: AI workflow added; Pages deployed again from `main`
@@ -25,6 +26,7 @@ A welcoming daily New Zealand trivia road trip: seven questions, native wildlife
 ## Left to do
 - Next: add Easy NZ questions (#5). With only 14, the new schedule can only promise 2 days without repeats, so the daily alternates between two sets of 7. Once #5 is merged, add a second era to `DAILY_SCHEDULE` in `src/engine.js` with the larger pool
 - Then: play the live site on a phone and a desktop (#13)
+- Then: replace the 33 generic source links allow-listed in `scripts/content-lint-allow.mjs` (#8)
 - Then: editorial review of the 161 questions, then add easy questions for each country
 - Then: choose a backend for online suggestions
 - Then: manual checks of the release edge cases above
