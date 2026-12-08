@@ -29,3 +29,15 @@ function syntaxCheck(file) {
 const files = await filesIn(root);
 for (const file of files) await syntaxCheck(file);
 console.log(`Syntax checked ${files.length} JavaScript files.`);
+
+const { ALL_QUESTIONS } = await import('./content-bank.mjs');
+const { lintQuestions } = await import('./content-lint.mjs');
+const { CONTENT_LINT_ALLOW } = await import('./content-lint-allow.mjs');
+const lint = lintQuestions(ALL_QUESTIONS, CONTENT_LINT_ALLOW);
+for (const entry of lint.stale) console.warn(`Content lint: allow-list entry no longer needed: ${entry.rule} ${entry.id}`);
+if (lint.problems.length) {
+  for (const problem of lint.problems) console.error(`Content lint [${problem.rule}] ${problem.message}`);
+  console.error(`Content lint found ${lint.problems.length} problem(s). Fix them, or add them to scripts/content-lint-allow.mjs with a reason.`);
+  process.exit(1);
+}
+console.log(`Content lint passed for ${ALL_QUESTIONS.length} questions (${CONTENT_LINT_ALLOW.length - lint.stale.length} allow-listed).`);
