@@ -10,11 +10,12 @@ A welcoming daily New Zealand trivia road trip: seven questions, native wildlife
 - [x] GitHub Pages workflow: checks on PRs, deploys from `main`
 - [ ] Publish the first release: merged and deployed; live smoke test still to do (check)
 - [ ] Daily freshness: no-repeat daily schedule in review (#4); more Easy NZ questions next (#5)
-- [ ] Review and expand the content: Māori spelling, citations, bigger easy pools (14 questions per country today)
+- [ ] Review and expand the content: review pack ready for a human reviewer (#10); Māori spelling, citations, bigger easy pools (14 questions per country today)
 - [ ] Receive online question suggestions: needs a hosted backend and a review workflow
 - [ ] Release edge-case checks: NZ midnight rollover, clipboard failure, reduced motion, static submission fallback
 
 ## Done recently
+- 2026-12-08: Māori-language and local editorial review pack written ([docs/editorial-review.md](docs/editorial-review.md)): 41 questions, 7 routes and the wildlife names, one checkbox each (#10, PR open)
 - 2026-12-08: Daily journey now walks through the Easy NZ pool with no repeats inside floor(pool / 7) days, from 9 December (#4, PR open)
 - 2026-12-07: Improvement plan written ([plan](docs/plans/game-improvements.md)); 15 issues filed as `ai:backlog`
 - 2026-12-04: AI workflow added; Pages deployed again from `main`
@@ -30,6 +31,7 @@ A welcoming daily New Zealand trivia road trip: seven questions, native wildlife
 - Then: manual checks of the release edge cases above
 
 ## Blockers and decisions for Michael
+- Find a reviewer for the te reo Māori and local editorial pass and get their sign-off on [docs/editorial-review.md](docs/editorial-review.md) (#10). It flags a possible Egmont National Park renaming under 2025 legislation to confirm.
 - Review the daily schedule PR (#4). Its start date is 9 December; move it to the day after merging if you prefer.
 - Choose where online question suggestions should be stored (the site is static, so it needs a separate backend).
 - The README roadmap still says PR #1 is awaiting merge; it was merged on 2 December (check and update the README).
