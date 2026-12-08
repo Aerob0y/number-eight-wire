@@ -22,7 +22,7 @@ Fix the daily selector first, because more questions alone won't stop day-to-day
 ## Milestones
 
 ### 1. Daily freshness
-- [ ] Stop the daily game repeating questions from recent days (#4, high priority)
+- [x] Stop the daily game repeating questions from recent days (#4, high priority; PR open)
 - [ ] Add 20 Easy NZ questions, batch 1 (#5, high priority)
 - [ ] Add 20 Easy NZ questions, batch 2 (#6)
 - [ ] Make the daily journey get harder towards the end (#7)

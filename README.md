@@ -18,13 +18,13 @@ This is the current roadmap, updated **8 December 2026**. The first release ([PR
 - 161 questions: 105 Challenge and 56 Easy/travel (14 Easy NZ, plus 14 each for Australia, Japan and the UK).
 - Question-suggestion form, validated local server inbox, and an honest draft/download fallback for static hosting.
 
-The daily journey is a New Zealand game drawn from the **Easy NZ pool** (14 questions at this update), so questions repeat often. Challenge questions appear only in practice games.
+The daily journey is a New Zealand game drawn from the **Easy NZ pool** (14 questions at this update). From 9 December 2026 it walks through the pool so no question repeats within `floor(pool / 7)` days (#4); with 14 questions that is only 2 days, so the pool is being grown (#5, #6). Challenge questions appear only in practice games.
 
 ### Next work, in priority order
 
 The [game improvement plan](docs/plans/game-improvements.md) holds the full list and its issues. In short:
 
-1. **Daily freshness.** Stop the daily repeating questions from recent days (#4), add 40 Easy NZ questions in two batches (#5, #6), and make the daily get harder towards the end (#7).
+1. **Daily freshness.** The no-repeat daily schedule is done (#4). Next: add 40 Easy NZ questions in two batches (#5, #6), and make the daily get harder towards the end (#7).
 2. **Content quality.** Answer-specific citations (#8), automated content checks in `npm run check` (#9), a Māori-language and local editorial review pack (#10), and bigger Australia, Japan and UK pools (#11).
 3. **Release polish.** Keep these docs current (#12), smoke-test the live site and the release edge cases: NZ midnight rollover, clipboard failure, reduced motion and the static submission fallback (#13), and an accessibility pass (#14).
 4. **Player features that need no backend.** Suggestions via a GitHub issue form (#15), better share text (#16), installing on phones (#17) and a daily archive (#18).
@@ -52,7 +52,7 @@ Open http://127.0.0.1:5173. Set `PORT` to use another port. The build copies the
 
 ## Play
 
-- Daily games use the date in `Pacific/Auckland` and draw seven questions from the Easy NZ pool. Saved daily games retain their original selection; practice never changes the streak.
+- Daily games use the date in `Pacific/Auckland` and draw seven questions from the Easy NZ pool, without repeating recent days. Saved daily games retain their original selection; practice never changes the streak.
 - Choose New Zealand, Australia, Japan or the United Kingdom. Overseas games mix three or four NZ questions with four or three destination questions.
 - Easy uses a separate introductory pool. Challenge draws NZ questions from the original expanded bank; overseas questions remain introductory.
 - **Play new game** creates a fresh seeded practice game. Resume continues the saved game. New games replace only the practice slot.
