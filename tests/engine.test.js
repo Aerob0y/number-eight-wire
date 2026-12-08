@@ -143,7 +143,7 @@ test('daily games differ from practice games with the same settings', () => {
   const date = addDays(DAILY_SCHEDULE[0].from, 3);
   const daily = createGame(date, { daily: true, destinationId: 'nz', difficulty: 'easy', seed: 0 });
   const practice = createGame(date, { practice: true, daily: true, destinationId: 'nz', difficulty: 'easy', seed: 0 });
-  assert.equal(daily.dailySchedule, 1);
+  assert.equal(daily.dailySchedule, dailyScheduleVersion(date));
   assert.equal(practice.dailySchedule, undefined);
   assert.throws(() => createGame(date, { daily: true, destinationId: 'au', difficulty: 'easy', seed: 0 }), /daily journey/);
 });
@@ -186,4 +186,62 @@ test('adding questions in a later era does not change days that have already pas
     const used = days.slice(offset, offset + window).flat();
     assert.equal(new Set(used).size, used.length);
   }
+});
+
+import { DAILY_EASY_ROUNDS, dailyScheduleVersion } from '../src/engine.js';
+import { QUESTIONS } from '../src/data.js';
+
+const curveEra = DAILY_SCHEDULE.find((era) => era.challengePoolSize);
+const challengeIds = new Set(QUESTIONS.map((question) => question.id));
+const easyIds = new Set(EASY_NZ_QUESTIONS.map((question) => question.id));
+
+test('from the curve era, daily rounds 1 to 4 are Easy and 5 to 7 are Challenge', () => {
+  assert.ok(curveEra, 'a schedule era turns on the difficulty curve');
+  assert.equal(DAILY_EASY_ROUNDS, 4);
+  for (let offset = 0; offset < 60; offset += 1) {
+    const date = addDays(curveEra.from, offset);
+    const game = createGame(date, { daily: true, destinationId: 'nz', difficulty: 'easy', seed: 0 });
+    assert.equal(game.dailySchedule, 2);
+    assert.ok(game.questionIds.slice(0, 4).every((id) => easyIds.has(id)), `${date} rounds 1-4 are Easy`);
+    assert.ok(game.questionIds.slice(4).every((id) => challengeIds.has(id)), `${date} rounds 5-7 are Challenge`);
+    assert.equal(validGame(game), true);
+    assert.deepEqual(dailyIds(date), game.questionIds, 'deterministic per date');
+  }
+  // The day before the curve stays all Easy, and practice is unchanged.
+  const before = addDays(curveEra.from, -1);
+  assert.equal(dailyScheduleVersion(before), 1);
+  assert.ok(dailyIds(before).every((id) => easyIds.has(id)));
+  const practice = createGame(curveEra.from, { practice: true, destinationId: 'nz', difficulty: 'easy', seed: 0 });
+  assert.ok(practice.questionIds.every((id) => easyIds.has(id)));
+});
+
+test('neither daily pool repeats early once the curve starts', () => {
+  const days = Array.from({ length: 150 }, (_, offset) => dailyIds(addDays(curveEra.from, offset)));
+  const easyWindow = Math.floor(curveEra.poolSize / DAILY_EASY_ROUNDS);
+  const challengeWindow = Math.floor(curveEra.challengePoolSize / (7 - DAILY_EASY_ROUNDS));
+  assert.ok(challengeWindow >= 30, 'Challenge questions stay fresh for at least a month');
+  for (const [window, slice] of [[easyWindow, (ids) => ids.slice(0, 4)], [challengeWindow, (ids) => ids.slice(4)]]) {
+    for (let offset = 0; offset + window <= days.length; offset += 1) {
+      const used = days.slice(offset, offset + window).flatMap(slice);
+      assert.equal(new Set(used).size, used.length, `repeat within ${window} days from ${addDays(curveEra.from, offset)}`);
+    }
+  }
+});
+
+test('adding the curve era does not change earlier days, and old saves still load', () => {
+  const allEasy = DAILY_SCHEDULE.filter((era) => !era.challengePoolSize);
+  for (let offset = 0; offset < 10; offset += 1) {
+    const date = addDays(DAILY_SCHEDULE[0].from, offset);
+    if (date >= curveEra.from) break;
+    assert.deepEqual(dailyQuestionsForDate(date).map((q) => q.id), dailyQuestionsForDate(date, { schedule: allEasy }).map((q) => q.id));
+  }
+  // An all-Easy daily saved before this change still loads on a curve date.
+  const oldDaily = { ...createGame(curveEra.from, { daily: true, destinationId: 'nz', difficulty: 'easy', seed: 0 }), dailySchedule: 1, questionIds: dailyQuestionsForDate(curveEra.from, { schedule: allEasy }).map((q) => q.id) };
+  assert.equal(validGame(oldDaily), true);
+  // A curve save whose Challenge rounds have been swapped for Easy ones is rejected.
+  const curve = createGame(curveEra.from, { daily: true, destinationId: 'nz', difficulty: 'easy', seed: 0 });
+  const spare = EASY_NZ_QUESTIONS.find((question) => !curve.questionIds.includes(question.id));
+  assert.equal(validGame({ ...curve, questionIds: [...curve.questionIds.slice(0, 6), spare.id] }), false);
+  const { questionIds, ...unpinned } = curve;
+  assert.deepEqual(journeyForGame(unpinned).questions.map((question) => question.id), questionIds);
 });
