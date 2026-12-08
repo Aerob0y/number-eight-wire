@@ -86,7 +86,7 @@ function begin(practice, fresh=false) {
   }
   const options=practice?selection:{destinationId:'nz',difficulty:'easy'};
   travellerBand=null;
-  game = createGame(date, { practice, timed: settings.timed, now: Date.now(), destinationId:options.destinationId, difficulty:options.difficulty, seed:fresh?nextSeed():0 });
+  game = createGame(date, { practice, timed: settings.timed, now: Date.now(), destinationId:options.destinationId, difficulty:options.difficulty, seed:fresh?nextSeed():0, daily:!practice });
   if(practice&&selection.destinationId!=='nz'){game={...game,flightSeen:false};save();flightPending=true;render();journeyMap.flight?.({destinationId:selection.destinationId,onComplete:finishFlight});}
   else { game = startRound(game, Date.now()); save(); render(); }
 }
