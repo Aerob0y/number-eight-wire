@@ -10,6 +10,7 @@ import {
   skipRound,
   totalKm,
   calculateStreak,
+  archiveDates,
   journeyForGame,
   getAnswerSuggestions,
 } from './engine.js';
@@ -90,6 +91,18 @@ function begin(practice, fresh=false) {
   if(practice&&selection.destinationId!=='nz'){game={...game,flightSeen:false};save();flightPending=true;render();journeyMap.flight?.({destinationId:selection.destinationId,onComplete:finishFlight});}
   else { game = startRound(game, Date.now()); save(); render(); }
 }
+function archiveLabel(date) { return new Intl.DateTimeFormat('en-NZ', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(`${date}T00:00:00Z`)).replace(/,/g, ''); }
+function beginArchive(date) {
+  // Archive replays live in the practice slot: the streak and today's daily save are never touched.
+  travellerBand = null; flightPending = false;
+  game = startRound(createGame(date, { archive: true, timed: settings.timed, now: Date.now() }), Date.now());
+  save(); render();
+}
+function archiveMarkup() {
+  const dates = archiveDates(nzDateKey(new Date()));
+  if (!dates.length) return '';
+  return `<details class="archive"><summary>Past daily journeys</summary><p>Replay any earlier day’s seven questions. It uses your practice slot, so your streak and today’s journey stay as they are.</p><div class="archive-row"><label>Day <select data-setting="archive-date">${dates.map(date => `<option value="${date}">${escapeHtml(archiveLabel(date))}</option>`).join('')}</select></label><button type="button" class="quiet" data-action="archive">Play this day</button></div></details>`;
+}
 function journey() { return game && (journeyForGame(game) || journeyForDate(game.date,game.bankVersion ?? 1)); }
 function fmtTime() {
   if (!game?.timed) return 'Timer off';
@@ -111,6 +124,7 @@ function landing() {
   <div class="actions"><button class="primary" data-action="daily">${hasDaily ? (daily.phase === 'complete' ? 'Today’s results' : 'Resume today’s journey') : 'Start today’s journey'}</button><button class="quiet" data-action="practice">${hasPractice ? 'Resume practice' : 'Practice run'}</button></div>
   <fieldset class="travel-picker"><legend>Choose a new practice journey</legend><label>Destination <select data-setting="destination"><option value="nz" ${selection.destinationId==='nz'?'selected':''}>New Zealand</option>${DESTINATIONS.filter(d=>d.id!=='nz').map(d=>`<option value="${d.id}" ${selection.destinationId===d.id?'selected':''}>${escapeHtml(d.name)}</option>`).join('')}</select></label><label>Question pool <select data-setting="difficulty"><option value="easy" ${selection.difficulty==='easy'?'selected':''}>Easy</option><option value="challenge" ${selection.difficulty==='challenge'?'selected':''}>Challenge</option></select></label><button type="button" class="primary" data-action="fresh">Play new game</button><small>Overseas games mix 3 or 4 NZ questions with 4 or 3 local questions. Fresh games replace practice, keep your daily journey, and resume after refresh.</small></fieldset>
   <details><summary>How to take the long way</summary><p>You have 25 seconds per question. Wrong guesses cost nothing; your first correct answer locks the round. Close spellings are shown for you to confirm. The next question starts only when you choose to continue.</p><p>Rarer answers reveal different wildlife and take you further. Rarity is an editorial estimate, not live player statistics.</p><ul class="bands">${BANDS.map((b,i)=>`<li>${wildlifeIcon(i)}<span>${b.name}</span><strong>${b.km} km</strong></li>`).join('')}</ul><p>A new daily journey begins at midnight in New Zealand. Practice uses another day’s questions and never changes your streak. There are ${QUESTIONS.length+EASY_NZ_QUESTIONS.length+TRAVEL_QUESTIONS.length} questions across the Easy, Challenge and travel pools.</p></details>
+  ${archiveMarkup()}
   <label class="toggle"><input type="checkbox" data-action="timer" ${settings.timed ? 'checked' : ''}> <span>25-second timer</span><small>Applies to new journeys. Saved rounds keep their original timer.</small></label></section>`;
 }
 function gameView() {
@@ -118,7 +132,7 @@ function gameView() {
   const j = journey(); const question = j.questions[game.index];
   if (game.phase === 'complete') return resultsView(j);
   if (game.phase === 'feedback') return feedbackView(j);
-  return `<section class="play"><div class="play-top"><p class="eyebrow">${game.practice ? 'Practice journey' : 'Today’s journey'}</p><button class="home" data-action="home">Save &amp; home</button></div>${routeMarkup()}<div class="round-strip"><div class="round-dots" aria-label="Question ${game.index+1} of 7">${j.questions.map((_,i)=>`<span class="${i<game.index?'done':i===game.index?'current':''}">${i+1}</span>`).join('')}</div>
+  return `<section class="play"><div class="play-top"><p class="eyebrow">${game.archive ? `Journey from ${escapeHtml(archiveLabel(game.date))}` : game.practice ? 'Practice journey' : 'Today’s journey'}</p><button class="home" data-action="home">Save &amp; home</button></div>${routeMarkup()}<div class="round-strip"><div class="round-dots" aria-label="Question ${game.index+1} of 7">${j.questions.map((_,i)=>`<span class="${i<game.index?'done':i===game.index?'current':''}">${i+1}</span>`).join('')}</div>
   <div class="timer ${game.timed && game.deadline - Date.now() < 6000 ? 'urgent' : ''}" aria-live="off">${fmtTime()}</div></div>
   <p class="category">${escapeHtml((question.country ? `${question.country.toUpperCase()} · ` : '') + question.category)}</p><h1>${escapeHtml(question.prompt)}</h1>${question.scope ? `<p class="scope">${escapeHtml(question.scope)}</p>` : ''}
   <form id="answer-form"><label for="answer">Your answer</label><div class="answer-row"><input id="answer" name="answer" autocomplete="off" maxlength="160" autofocus required><button class="primary">Try it</button></div></form>
@@ -130,7 +144,7 @@ function feedbackView(j) {
 }
 function resultsView(j) {
   const km = totalKm(game); const landmarks = j.route.landmarks.filter(l => km >= l.km); const last = landmarks.at(-1);
-  return `<section class="results"><p class="eyebrow">${game.practice ? 'Practice complete' : 'Journey complete'}</p><h1>${km} km</h1><p class="lede">${last ? `You reached ${escapeHtml(last.name)}.` : 'You set off from the first marker.'}</p>${routeMarkup()}<div class="actions"><button class="primary" data-action="share">Share the route</button><button class="quiet" data-action="new">${game.practice ? 'Play new game' : 'Return home'}</button></div><p class="copy-note" id="copy-note" role="status"></p><h2>Answer review</h2><ol class="review">${j.questions.map((q, i) => { const r = game.results[i]; const resultBand = r?.km ? BANDS[r.band] : null; return `<li><span>${i + 1}</span><div><strong>${escapeHtml(q.category)}</strong><p>${escapeHtml(q.prompt)}</p><p class="answer-review">${r?.km ? `${escapeHtml(r.answerText)} · ${r.km} km${resultBand ? ` · ${escapeHtml(resultBand.name)}` : ''}` : 'No distance scored'}</p><details><summary>Accepted answers</summary><p>${escapeHtml(q.answers.map(a => a.text).join(' / '))}</p></details></div></li>`; }).join('')}</ol></section>`;
+  return `<section class="results"><p class="eyebrow">${game.archive ? `${escapeHtml(archiveLabel(game.date))} journey complete` : game.practice ? 'Practice complete' : 'Journey complete'}</p><h1>${km} km</h1><p class="lede">${last ? `You reached ${escapeHtml(last.name)}.` : 'You set off from the first marker.'}</p>${routeMarkup()}<div class="actions"><button class="primary" data-action="share">Share the route</button><button class="quiet" data-action="new">${game.practice && !game.archive ? 'Play new game' : 'Return home'}</button></div><p class="copy-note" id="copy-note" role="status"></p><h2>Answer review</h2><ol class="review">${j.questions.map((q, i) => { const r = game.results[i]; const resultBand = r?.km ? BANDS[r.band] : null; return `<li><span>${i + 1}</span><div><strong>${escapeHtml(q.category)}</strong><p>${escapeHtml(q.prompt)}</p><p class="answer-review">${r?.km ? `${escapeHtml(r.answerText)} · ${r.km} km${resultBand ? ` · ${escapeHtml(resultBand.name)}` : ''}` : 'No distance scored'}</p><details><summary>Accepted answers</summary><p>${escapeHtml(q.answers.map(a => a.text).join(' / '))}</p></details></div></li>`; }).join('')}</ol></section>`;
 }
 function escapeHtml(value = '') { const el = document.createElement('span'); el.textContent = String(value); return el.innerHTML.replaceAll('"', '&quot;'); }
 function render({animate=false}={}) {
@@ -141,7 +155,7 @@ function render({animate=false}={}) {
   travellerBand=game?.results?.filter(result=>result.km).at(-1)?.band??null;
   journeyMap.update({route:mapJourney.route,km:game?totalKm(game):0,band:game?.phase==='feedback'?game.results.at(-1)?.band:null,travellerBand,animate,focus:!!game});
   document.body.dataset.screen=flightPending?'flight':game?.phase || 'home';
-  if (game?.phase === 'complete' && game.practice) {
+  if (game?.phase === 'complete' && game.practice && !game.archive) {
     const home = document.createElement('button'); home.className='quiet'; home.textContent='Return home';
     home.addEventListener('click',()=>{save();write(ACTIVE_KEY,'home');game=null;notice='';render();});
     main.querySelector('.actions').append(home);
@@ -166,11 +180,12 @@ function bind() {
   document.querySelector('[data-action="skip-flight"]')?.addEventListener('click', () => {journeyMap.cancelFlight?.();finishFlight();});
   document.querySelector('[data-setting="destination"]')?.addEventListener('change',e=>{selection.destinationId=e.target.value;write(SELECTION_KEY,selection);});
   document.querySelector('[data-setting="difficulty"]')?.addEventListener('change',e=>{selection.difficulty=e.target.value;write(SELECTION_KEY,selection);});
+  document.querySelector('[data-action="archive"]')?.addEventListener('click', () => { const date = document.querySelector('[data-setting="archive-date"]')?.value; if (date) beginArchive(date); });
   document.querySelector('[data-action="timer"]')?.addEventListener('change', e => setSettings({ timed: e.target.checked }));
   document.querySelector('[data-action="skip"]')?.addEventListener('click', () => { game = skipRound(game); save(); notice = ''; render(); });
   document.querySelector('[data-action="next"]')?.addEventListener('click', () => { game = nextRound(game, Date.now()); if (game.phase === 'complete') recordCompletion(); save(); notice = ''; render(); });
   document.querySelectorAll('[data-action="home"]').forEach(button => button.addEventListener('click', () => { journeyMap.cancelFlight?.();flightPending=false;save(); write(ACTIVE_KEY,'home'); game = null; notice = ''; render(); }));
-  document.querySelector('[data-action="new"]')?.addEventListener('click', () => { const wasPractice=game.practice; if(wasPractice){selection={destinationId:game.destinationId||'nz',difficulty:game.difficulty||'easy'};write(SELECTION_KEY,selection);clearSaved(true);} game=null; notice=''; if(wasPractice) begin(true,true); else { write(ACTIVE_KEY,'home'); render(); } });
+  document.querySelector('[data-action="new"]')?.addEventListener('click', () => { const wasPractice=game.practice&&!game.archive; if(wasPractice){selection={destinationId:game.destinationId||'nz',difficulty:game.difficulty||'easy'};write(SELECTION_KEY,selection);clearSaved(true);} game=null; notice=''; if(wasPractice) begin(true,true); else { write(ACTIVE_KEY,'home'); render(); } });
   document.querySelector('[data-action="share"]')?.addEventListener('click', copyShare);
   document.querySelector('#answer-form')?.addEventListener('submit', answer);
 }

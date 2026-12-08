@@ -29,7 +29,7 @@ The latest implementation validation passed 30 automated tests, syntax checks fo
 
 ### Later options, not committed release scope
 
-Accounts and cross-device saves; a browsable daily archive; real aggregate answer-popularity statistics; leagues and server-side answer validation; more destinations; richer landmark animation and optional sound. Competitive features require shared persistence and server-side validation first, because answers currently ship to the browser. Prioritise content quality and reliable play before these additions.
+Accounts and cross-device saves; real aggregate answer-popularity statistics; leagues and server-side answer validation; more destinations; richer landmark animation and optional sound. Competitive features require shared persistence and server-side validation first, because answers currently ship to the browser. Prioritise content quality and reliable play before these additions.
 
 [AGENTS.md](AGENTS.md) contains contributor/agent guidance. [PLAN.md](PLAN.md), [VISUALS-PLAN.md](VISUALS-PLAN.md) and [TRAVEL-PLAN.md](TRAVEL-PLAN.md) preserve the design and implementation plans for earlier phases; their historical status sections are not the current backlog.
 
@@ -52,6 +52,7 @@ Open http://127.0.0.1:5173. Set `PORT` to use another port. The build copies the
 - Choose New Zealand, Australia, Japan or the United Kingdom. Overseas games mix three or four NZ questions with four or three destination questions.
 - Easy uses a separate introductory pool. Challenge draws NZ questions from the original expanded bank; overseas questions remain introductory.
 - **Play new game** creates a fresh seeded practice game. Resume continues the saved game. New games replace only the practice slot.
+- **Past daily journeys** replays any earlier daily since launch (2 December 2026) with that day's seven questions. Replays use the practice slot, so the streak and today's daily are unchanged.
 - Overseas games begin with a skippable flight. Question timing starts after landing; reduced-motion users skip the flight animation.
 - A correct answer earns 10, 25, 40, 55, 75 or 100 km. The wildlife earned travels along the route. These bands are editorial familiarity estimates, not measured player statistics or conservation rankings.
 - Wrong guesses cost nothing. Close spellings offer confirmation buttons; choosing a suggestion submits that answer. Case, macrons and common aliases are accepted.
