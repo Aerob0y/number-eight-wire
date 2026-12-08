@@ -95,7 +95,7 @@ test('streaks must be consecutive through today and sharing reveals no answers',
   assert.equal(calculateStreak(['2026-11-29', '2026-11-30'], '2026-12-01'), 2);
   const game = { date: '2026-12-01', practice: true, timed: false, results: [{ band: 0, km: 10, timedOut: false, answerText: 'secret answer' }] };
   assert.match(shareText(game), /10\/700 km/);
-  assert.match(shareText(game), /Practice · Timer off/);
+  assert.match(shareText(game), /^Number Eight Wire · Practice · Timer off\n/);
   assert.doesNotMatch(shareText(game), /secret answer/);
 });
 
@@ -186,4 +186,31 @@ test('adding questions in a later era does not change days that have already pas
     const used = days.slice(offset, offset + window).flat();
     assert.equal(new Set(used).size, used.length);
   }
+});
+
+test('share text is spoiler-free, fits one message and marks every round', () => {
+  let game = startRound(createGame('2026-12-12', { daily: true }), 0);
+  const journey = journeyForGame(game);
+  // Rarest answer, a wrong guess then skip, a timeout, then the commonest answers.
+  game = submitAnswer(game, journey.questions[0].answers.find((a) => a.band === 5).text, 1).game; game = nextRound(game, 2);
+  game = skipRound(game); game = nextRound(game, 3);
+  game = expireRound(game, game.deadline + 1); game = nextRound(game, game.deadline);
+  while (game.phase !== 'complete') {
+    if (game.phase === 'question') { const q = journeyForGame(game).questions[game.index]; game = submitAnswer(game, q.answers[0].text, 10).game; }
+    else game = nextRound(game, 10);
+  }
+  const text = shareText(game);
+  const lines = text.split('\n');
+  assert.equal(lines[0], 'Number Eight Wire · Sat 12 Dec 2026');
+  assert.match(lines[1], new RegExp(`^\\S.* ${totalKm(game)}/700 km$`));
+  const marks = [...new Intl.Segmenter().segment(lines[1].split(' ')[0])].map((s) => s.segment);
+  assert.equal(marks.length, 7);
+  assert.equal(marks[0], '🦎');
+  assert.deepEqual(marks.slice(1, 3), ['⬜', '⬜']);
+  assert.match(text, /\n(Reached|Set off from|Made it all the way to) /);
+  assert.equal(lines.at(-1), 'https://aerob0y.github.io/number-eight-wire/');
+  assert.ok(text.length <= 280, `${text.length} characters`);
+  for (const question of journey.questions) for (const answer of question.answers) assert.ok(!text.includes(answer.text) || journey.route.landmarks.some((stop) => stop.name.includes(answer.text)), answer.text);
+  const overseas = { ...game, practice: true, destinationId: 'jp', questionIds: undefined, results: [] };
+  assert.match(shareText(overseas, { url: 'https://example.test/' }), /^Number Eight Wire · Practice · Japan\n 0\/700 km\n(Set off from Tokyo\n)?https:\/\/example\.test\/$/);
 });
