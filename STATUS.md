@@ -9,13 +9,14 @@ A welcoming daily New Zealand trivia road trip: seven questions, native wildlife
 - [x] Illustrated maps, route milestones and travel modes for Australia, Japan and the UK ([VISUALS-PLAN.md](VISUALS-PLAN.md), [TRAVEL-PLAN.md](TRAVEL-PLAN.md))
 - [x] GitHub Pages workflow: checks on PRs, deploys from `main`
 - [ ] Publish the first release: merged and deployed; live smoke test still to do (check)
-- [ ] Daily freshness: no-repeat daily schedule in review (#4); more Easy NZ questions next (#5)
-- [ ] Review and expand the content: Māori spelling, citations, bigger easy pools (14 questions per country today)
+- [ ] Daily freshness: no-repeat daily schedule merged (#4); 20 more Easy NZ questions in review (#5)
+- [ ] Review and expand the content: Māori spelling, citations, bigger easy pools (Easy NZ 34 questions with #5; 14 per overseas country)
 - [ ] Receive online question suggestions: needs a hosted backend and a review workflow
 - [ ] Release edge-case checks: NZ midnight rollover, clipboard failure, reduced motion, static submission fallback
 
 ## Done recently
-- 2026-12-08: Daily journey now walks through the Easy NZ pool with no repeats inside floor(pool / 7) days, from 9 December (#4, PR open)
+- 2026-12-08: 20 new Easy NZ questions with answer-specific sources, so the pool goes from 14 to 34; the daily uses them from 10 December (#5, PR open)
+- 2026-12-08: Daily journey now walks through the Easy NZ pool with no repeats inside floor(pool / 7) days, from 9 December (#4, merged)
 - 2026-12-07: Improvement plan written ([plan](docs/plans/game-improvements.md)); 15 issues filed as `ai:backlog`
 - 2026-12-04: AI workflow added; Pages deployed again from `main`
 - 2026-12-02: First release merged (PR #1) and deployed to GitHub Pages
@@ -23,7 +24,7 @@ A welcoming daily New Zealand trivia road trip: seven questions, native wildlife
 - 2026-12-01: Trivia journeys with illustrated maps and travel modes built
 
 ## Left to do
-- Next: add Easy NZ questions (#5). With only 14, the new schedule can only promise 2 days without repeats, so the daily alternates between two sets of 7. Once #5 is merged, add a second era to `DAILY_SCHEDULE` in `src/engine.js` with the larger pool
+- Next: review and merge the 20 new Easy NZ questions (#5). It adds the 34-question daily era, so no question repeats within 4 days
 - Then: play the live site on a phone and a desktop (#13)
 - Then: editorial review of the 161 questions, then add easy questions for each country
 - Then: choose a backend for online suggestions
