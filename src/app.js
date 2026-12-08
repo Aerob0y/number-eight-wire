@@ -37,6 +37,28 @@ let notice = '';
 let selection = { destinationId: 'nz', difficulty: 'easy' };
 let flightPending = false;
 let travellerBand = null;
+let warnedAt = null;
+const announcer = document.querySelector('#announcer');
+
+/** Screen-reader announcement via a live region that survives re-renders. */
+function announce(text) {
+  if (!announcer) return;
+  announcer.textContent = '';
+  setTimeout(() => { announcer.textContent = text; }, 60);
+}
+function announceRound() {
+  const j = journey(); const result = game.results.at(-1); const question = j.questions[game.index];
+  if (!result) return;
+  const total = `${totalKm(game)} of 700 km so far.`;
+  if (result.km) announce(`Correct: ${result.answerText}. Plus ${result.km} km. ${total}`);
+  else announce(`${result.skipped ? 'Skipped.' : 'Time’s up.'} One accepted answer was ${question.answers[0].text}. ${total}`);
+}
+function announceNext() {
+  if (game.phase === 'complete') {
+    const km = totalKm(game); const last = journey().route.landmarks.filter(l => km >= l.km).at(-1);
+    announce(`Journey complete: ${km} km.${last ? ` You reached ${last.name}.` : ''}`);
+  } else announce(`Question ${game.index + 1} of 7.${game.timed ? ' 25 seconds.' : ''}`);
+}
 
 function read(key, fallback) {
   if (memory.has(key)) return memory.get(key);
@@ -120,9 +142,9 @@ function gameView() {
   if (game.phase === 'feedback') return feedbackView(j);
   return `<section class="play"><div class="play-top"><p class="eyebrow">${game.practice ? 'Practice journey' : 'Today’s journey'}</p><button class="home" data-action="home">Save &amp; home</button></div>${routeMarkup()}<div class="round-strip"><div class="round-dots" aria-label="Question ${game.index+1} of 7">${j.questions.map((_,i)=>`<span class="${i<game.index?'done':i===game.index?'current':''}">${i+1}</span>`).join('')}</div>
   <div class="timer ${game.timed && game.deadline - Date.now() < 6000 ? 'urgent' : ''}" aria-live="off">${fmtTime()}</div></div>
-  <p class="category">${escapeHtml((question.country ? `${question.country.toUpperCase()} · ` : '') + question.category)}</p><h1>${escapeHtml(question.prompt)}</h1>${question.scope ? `<p class="scope">${escapeHtml(question.scope)}</p>` : ''}
-  <form id="answer-form"><label for="answer">Your answer</label><div class="answer-row"><input id="answer" name="answer" autocomplete="off" maxlength="160" autofocus required><button class="primary">Try it</button></div></form>
-  <div id="answer-message" class="message" role="status">${notice || 'Wrong answers cost nothing. Give it a go.'}</div><button class="skip" data-action="skip">Skip this question</button></section>`;
+  <p class="category">${escapeHtml((question.country ? `${question.country.toUpperCase()} · ` : '') + question.category)}</p><h1 id="question-prompt">${escapeHtml(question.prompt)}</h1>${question.scope ? `<p class="scope" id="question-scope">${escapeHtml(question.scope)}</p>` : ''}
+  <form id="answer-form"><label for="answer">Your answer</label><div class="answer-row"><input id="answer" name="answer" autocomplete="off" maxlength="160" autofocus required aria-describedby="question-prompt${question.scope ? ' question-scope' : ''}"><button class="primary">Try it</button></div></form>
+  <div id="answer-message" class="message">${notice || 'Wrong answers cost nothing. Give it a go.'}</div><button class="skip" data-action="skip">Skip this question</button></section>`;
 }
 function feedbackView(j) {
   const result = game.results.at(-1); const question = j.questions[game.index]; const band = result.km ? BANDS[result.band] : null;
@@ -152,8 +174,12 @@ function render({animate=false}={}) {
 }
 function tick() {
   if (!game || game.phase !== 'question') return;
-  if (Date.now() >= game.deadline) { game = expireRound(game, Date.now()); save(); notice = ''; render(); }
-  else { const timer = document.querySelector('.timer'); if (timer) { timer.textContent = fmtTime(); timer.classList.toggle('urgent', game.deadline - Date.now() < 6000); } }
+  if (Date.now() >= game.deadline) { game = expireRound(game, Date.now()); save(); notice = ''; render(); announceRound(); }
+  else {
+    const timer = document.querySelector('.timer'); if (timer) { timer.textContent = fmtTime(); timer.classList.toggle('urgent', game.deadline - Date.now() < 6000); }
+    const left = Math.ceil((game.deadline - Date.now()) / 1000); const key = `${game.journeyId}:${game.index}:${left}`;
+    if ((left === 10 || left === 5) && warnedAt !== key) { warnedAt = key; announce(`${left} seconds left.`); }
+  }
 }
 function finishFlight(){
   if(!game||!flightPending)return;
@@ -167,8 +193,8 @@ function bind() {
   document.querySelector('[data-setting="destination"]')?.addEventListener('change',e=>{selection.destinationId=e.target.value;write(SELECTION_KEY,selection);});
   document.querySelector('[data-setting="difficulty"]')?.addEventListener('change',e=>{selection.difficulty=e.target.value;write(SELECTION_KEY,selection);});
   document.querySelector('[data-action="timer"]')?.addEventListener('change', e => setSettings({ timed: e.target.checked }));
-  document.querySelector('[data-action="skip"]')?.addEventListener('click', () => { game = skipRound(game); save(); notice = ''; render(); });
-  document.querySelector('[data-action="next"]')?.addEventListener('click', () => { game = nextRound(game, Date.now()); if (game.phase === 'complete') recordCompletion(); save(); notice = ''; render(); });
+  document.querySelector('[data-action="skip"]')?.addEventListener('click', () => { game = skipRound(game); save(); notice = ''; render(); announceRound(); });
+  document.querySelector('[data-action="next"]')?.addEventListener('click', () => { game = nextRound(game, Date.now()); if (game.phase === 'complete') recordCompletion(); save(); notice = ''; render(); announceNext(); });
   document.querySelectorAll('[data-action="home"]').forEach(button => button.addEventListener('click', () => { journeyMap.cancelFlight?.();flightPending=false;save(); write(ACTIVE_KEY,'home'); game = null; notice = ''; render(); }));
   document.querySelector('[data-action="new"]')?.addEventListener('click', () => { const wasPractice=game.practice; if(wasPractice){selection={destinationId:game.destinationId||'nz',difficulty:game.difficulty||'easy'};write(SELECTION_KEY,selection);clearSaved(true);} game=null; notice=''; if(wasPractice) begin(true,true); else { write(ACTIVE_KEY,'home'); render(); } });
   document.querySelector('[data-action="share"]')?.addEventListener('click', copyShare);
@@ -177,7 +203,7 @@ function bind() {
 function answer(event) {
   event.preventDefault(); if (!game || game.phase !== 'question') return;
   const input = event.currentTarget.elements.answer; const text = input.value;
-  if (game.timed && Date.now() >= game.deadline) { game = expireRound(game, Date.now()); save(); render(); return; }
+  if (game.timed && Date.now() >= game.deadline) { game = expireRound(game, Date.now()); save(); render(); announceRound(); return; }
   const outcome = submitAnswer(game, text, Date.now());
   const fuzzy=getAnswerSuggestions(journey().questions[game.index],text);
   if (outcome.match.status === 'suggestion' || (outcome.match.status === 'incorrect' && fuzzy.length)) {
@@ -185,11 +211,13 @@ function answer(event) {
     const choices=outcome.match.status==='suggestion'?outcome.match.answers:fuzzy;
     message.innerHTML = `Did you mean ${choices.map(a => `<button class="suggestion" data-suggestion="${escapeHtml(a.text)}">${escapeHtml(a.text)}</button>`).join(' or ')}?`;
     message.querySelectorAll('[data-suggestion]').forEach(button => button.addEventListener('click', () => confirmSuggestion(button.dataset.suggestion)));
+    announce(`Did you mean ${choices.map(a => a.text).join(' or ')}? Choose a suggestion to confirm it.`);
     return;
   }
   game = outcome.game; save(); notice = outcome.match.status === 'incorrect' ? 'Not this time — keep trying.' : ''; render({animate:outcome.match.status==='correct'});
+  if (outcome.match.status === 'correct') announceRound(); else if (outcome.match.status === 'incorrect') announce('Not this time. Keep trying.');
 }
-function confirmSuggestion(text) { const outcome = submitAnswer(game, text, Date.now()); game = outcome.game; save(); notice = ''; render({animate:outcome.match.status==='correct'}); }
+function confirmSuggestion(text) { const outcome = submitAnswer(game, text, Date.now()); game = outcome.game; save(); notice = ''; render({animate:outcome.match.status==='correct'}); if (outcome.match.status === 'correct') announceRound(); }
 async function copyShare() {
   const text = shareText(game); const note = document.querySelector('#copy-note');
   try { await navigator.clipboard.writeText(text); note.textContent = 'Route summary copied — no answers included.'; }

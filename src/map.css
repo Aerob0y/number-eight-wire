@@ -1,6 +1,6 @@
 .journey-svg{display:block;width:100%;height:100%;overflow:visible}
 .map-stage{background:radial-gradient(ellipse at center,#1d4540 0,#09272b 72%)}
-.sea-labels{fill:#789887;opacity:.5;font:11px Georgia,serif;letter-spacing:5px}
+.sea-labels{fill:#a3b9a8;opacity:1;font:11px Georgia,serif;letter-spacing:5px}
 .compass{fill:#acc0a0;font:10px Georgia,serif;letter-spacing:2px;opacity:.65}
 .route-underlay{fill:none;stroke:#0c3028;stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
 .route-future{fill:none;stroke:#a39f6e;stroke-width:1.6;stroke-dasharray:3 5;opacity:.65}

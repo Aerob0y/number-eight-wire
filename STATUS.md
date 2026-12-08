@@ -15,6 +15,7 @@ A welcoming daily New Zealand trivia road trip: seven questions, native wildlife
 - [ ] Release edge-case checks: NZ midnight rollover, clipboard failure, reduced motion, static submission fallback
 
 ## Done recently
+- 2026-12-08: Accessibility pass: keyboard-only play checked start to results; answers, time warnings, skips and the final score announced through a live region; map labels meet AA contrast; phone controls enlarged; axe reports 0 issues on every screen (#14, PR open)
 - 2026-12-08: Daily journey now walks through the Easy NZ pool with no repeats inside floor(pool / 7) days, from 9 December (#4, PR open)
 - 2026-12-07: Improvement plan written ([plan](docs/plans/game-improvements.md)); 15 issues filed as `ai:backlog`
 - 2026-12-04: AI workflow added; Pages deployed again from `main`
