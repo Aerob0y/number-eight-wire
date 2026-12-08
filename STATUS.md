@@ -1,5 +1,5 @@
 # Number Eight Wire status
-_Last updated: 2026-12-07 by Claude_
+_Last updated: 2026-12-08 by Claude_
 
 ## Goal
 A welcoming daily New Zealand trivia road trip: seven questions, native wildlife rewards and an illustrated journey around New Zealand or overseas, easy to start and usable on phones.
@@ -9,11 +9,12 @@ A welcoming daily New Zealand trivia road trip: seven questions, native wildlife
 - [x] Illustrated maps, route milestones and travel modes for Australia, Japan and the UK ([VISUALS-PLAN.md](VISUALS-PLAN.md), [TRAVEL-PLAN.md](TRAVEL-PLAN.md))
 - [x] GitHub Pages workflow: checks on PRs, deploys from `main`
 - [ ] Publish the first release: merged and deployed; live smoke test still to do (check)
-- [ ] Review and expand the content: Māori spelling, citations, bigger easy pools (14 questions per country today)
+- [ ] Review and expand the content: Māori spelling, citations, bigger easy pools (Easy NZ 34 questions with #5; 14 per overseas country)
 - [ ] Receive online question suggestions: needs a hosted backend and a review workflow
 - [ ] Release edge-case checks: NZ midnight rollover, clipboard failure, reduced motion, static submission fallback
 
 ## Done recently
+- 2026-12-08: 20 new Easy NZ questions with answer-specific sources, so the pool goes from 14 to 34 (#5, PR open)
 - 2026-12-07: Improvement plan written ([plan](docs/plans/game-improvements.md)); 15 issues filed as `ai:backlog`
 - 2026-12-04: AI workflow added; Pages deployed again from `main`
 - 2026-12-02: First release merged (PR #1) and deployed to GitHub Pages
@@ -21,7 +22,7 @@ A welcoming daily New Zealand trivia road trip: seven questions, native wildlife
 - 2026-12-01: Trivia journeys with illustrated maps and travel modes built
 
 ## Left to do
-- Next: stop the daily game repeating questions (#4) and add Easy NZ questions (#5). Today the daily draws 7 of only 14 Easy NZ questions, so most days share 3 to 4 questions with the day before
+- Next: review and merge the daily no-repeat schedule (#4) and the 20 new Easy NZ questions (#5). Once both are in, add a `DAILY_SCHEDULE` era with poolSize 34 so the daily uses the new questions
 - Then: play the live site on a phone and a desktop (#13)
 - Then: editorial review of the 161 questions, then add easy questions for each country
 - Then: choose a backend for online suggestions
