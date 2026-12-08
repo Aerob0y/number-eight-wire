@@ -72,14 +72,61 @@ function v3Selection(date, destinationId, difficulty, seed) {
   return output;
 }
 
+/**
+ * Daily schedule eras. Each era fixes its start date and how many Easy NZ questions
+ * (taken in EASY_NZ_QUESTIONS order) it draws from, so days that have already passed
+ * never change. To add questions: append them to the END of EASY_NZ_QUESTIONS and add
+ * a new era starting on a future date with the new pool size. Dates before the first
+ * era keep the original seeded random selection.
+ */
+export const DAILY_SCHEDULE = Object.freeze([
+  Object.freeze({ from: '2026-12-09', poolSize: 14 }),
+  Object.freeze({ from: '2026-12-10', poolSize: 34 }),
+]);
+const DAILY_SCHEDULE_VERSION = 1;
+const dailyCache = new Map();
+
+/**
+ * Least-recently-used walk through the pool: each day takes the seven questions that
+ * were used longest ago (never-used first), breaking ties with a date-seeded order.
+ * With n questions, no question repeats within floor(n / 7) consecutive days.
+ */
+export function dailyQuestionsForDate(dateKey, { schedule = DAILY_SCHEDULE, questions = EASY_NZ_QUESTIONS } = {}) {
+  const target = dayNumber(dateKey);
+  const cacheable = schedule === DAILY_SCHEDULE && questions === EASY_NZ_QUESTIONS;
+  if (cacheable && dailyCache.has(dateKey)) return dailyCache.get(dateKey);
+  const eras = schedule.map((era) => ({ ...era, start: dayNumber(era.from) }));
+  if (target < eras[0].start) return null;
+  const lastUsed = new Map();
+  let selected = null;
+  for (let eraIndex = 0; eraIndex < eras.length && eras[eraIndex].start <= target; eraIndex += 1) {
+    const era = eras[eraIndex];
+    if (era.poolSize < 7 || era.poolSize > questions.length) throw new Error(`Daily schedule from ${era.from} needs 7 to ${questions.length} questions`);
+    const pool = questions.slice(0, era.poolSize);
+    const end = eraIndex + 1 < eras.length ? Math.min(eras[eraIndex + 1].start - 1, target) : target;
+    for (let day = era.start; day <= end; day += 1) {
+      const key = new Date(day * 86_400_000).toISOString().slice(0, 10);
+      const order = (question) => hash(`daily:${key}:${question.id}`);
+      const ranked = [...pool].sort((a, b) => (lastUsed.get(a.id) ?? -Infinity) - (lastUsed.get(b.id) ?? -Infinity) || order(a) - order(b) || (a.id < b.id ? -1 : 1));
+      selected = ranked.slice(0, 7);
+      for (const question of selected) lastUsed.set(question.id, day);
+    }
+  }
+  if (!cacheable) return selected;
+  if (dailyCache.size > 400) dailyCache.clear();
+  dailyCache.set(dateKey, selected);
+  return selected;
+}
+function dailySelection(date) { return dailyQuestionsForDate(date) ?? v3Selection(date, 'nz', 'easy', 0); }
+
 /** Resolve the pinned v3 question IDs; legacy games retain their historical rotation. */
 export function journeyForGame(game) {
   if (game.bankVersion !== 3) return journeyForDate(game.date, game.bankVersion ?? 1);
   dayNumber(game.date);
   const destination = destinationById(game.destinationId);
-  const selected = v3Selection(game.date, game.destinationId, game.difficulty, game.seed);
   const byId = new Map(allV3Questions().map((question) => [question.id, question]));
-  const ids = game.questionIds ?? selected.map((question) => question.id);
+  // Saves pin their question IDs; only a save without them falls back to recomputing.
+  const ids = game.questionIds ?? (game.dailySchedule ? dailySelection(game.date) : v3Selection(game.date, game.destinationId, game.difficulty, game.seed)).map((question) => question.id);
   if (!Array.isArray(ids) || ids.length !== 7 || new Set(ids).size !== 7) throw new Error('Invalid pinned question IDs');
   const questions = ids.map((id) => byId.get(id));
   if (questions.some((question) => !question)) throw new Error('Pinned question is unavailable');
@@ -158,18 +205,21 @@ export function matchAnswer(question, text) {
 }
 
 export function createGame(dateKey, options = {}) {
-  const { practice = false, timed = true, now = Date.now(), destinationId = 'nz', difficulty = 'easy', seed = 0 } = options;
+  const { practice = false, timed = true, now = Date.now(), destinationId = 'nz', difficulty = 'easy', seed = 0, daily = false } = options;
   const date = dateKey || nzDateKey(now);
   dayNumber(date);
-  const usesTravelBank = ['destinationId', 'difficulty', 'seed'].some((key) => Object.hasOwn(options, key));
+  const usesTravelBank = ['destinationId', 'difficulty', 'seed', 'daily'].some((key) => Object.hasOwn(options, key));
   if (usesTravelBank) {
     if (!Number.isSafeInteger(seed) || seed < 0) throw new TypeError('seed must be a non-negative integer');
     if (!['easy', 'challenge'].includes(difficulty)) throw new TypeError('difficulty must be easy or challenge');
     const destination = destinationById(destinationId);
-    const questions = v3Selection(date, destinationId, difficulty, seed);
+    const useDaily = Boolean(daily) && !practice;
+    if (useDaily && (destinationId !== 'nz' || difficulty !== 'easy' || seed !== 0)) throw new TypeError('The daily journey is Easy New Zealand with seed 0');
+    const questions = useDaily ? dailySelection(date) : v3Selection(date, destinationId, difficulty, seed);
     return {
       version: 3, bankVersion: 3, date, journeyId: v3Id(date, destinationId, difficulty, seed, destination.route.id),
       practice: Boolean(practice), timed: Boolean(timed), destinationId, difficulty, seed,
+      ...(useDaily ? { dailySchedule: DAILY_SCHEDULE_VERSION } : {}),
       questionIds: questions.map((question) => question.id), phase: 'ready', index: 0, deadline: null, results: [],
     };
   }
