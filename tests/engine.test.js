@@ -187,3 +187,27 @@ test('adding questions in a later era does not change days that have already pas
     assert.equal(new Set(used).size, used.length);
   }
 });
+
+test('archive replays a past daily in the practice slot', async () => {
+  const { archiveDates, ARCHIVE_START } = await import('../src/engine.js');
+  const { validGame } = await import('../src/save-validation.js');
+  const now = Date.parse('2026-12-20T01:00:00Z'); // 20 December in New Zealand
+  const dates = archiveDates('2026-12-20');
+  assert.equal(dates[0], '2026-12-19');
+  assert.equal(dates.at(-1), ARCHIVE_START);
+  assert.equal(dates.length, 18);
+  assert.deepEqual(archiveDates(ARCHIVE_START), []);
+  for (const date of ['2026-12-03', '2026-12-09', '2026-12-19']) {
+    const replay = createGame(date, { archive: true, now });
+    const original = createGame(date, { daily: true, now });
+    assert.deepEqual(replay.questionIds, original.questionIds, date);
+    assert.equal(replay.practice, true);
+    assert.equal(replay.archive, true);
+    assert.equal(replay.date, date);
+    assert.ok(validGame(replay), date);
+    let game = startRound(replay, now);
+    while (game.phase !== 'complete') game = game.phase === 'question' ? skipRound(game) : nextRound(game, now);
+    assert.ok(validGame(game));
+  }
+  for (const date of ['2026-12-01', '2026-12-20', '2026-12-25']) assert.throws(() => createGame(date, { archive: true, now }), RangeError, date);
+});

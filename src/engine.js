@@ -118,6 +118,15 @@ export function dailyQuestionsForDate(dateKey, { schedule = DAILY_SCHEDULE, ques
 }
 function dailySelection(date) { return dailyQuestionsForDate(date) ?? v3Selection(date, 'nz', 'easy', 0); }
 
+/** First public daily journey (the site went live on 2 December 2026). */
+export const ARCHIVE_START = '2026-12-02';
+/** Past daily dates that can be replayed, newest first: from ARCHIVE_START to the day before today. */
+export function archiveDates(today) {
+  const dates = [];
+  for (let day = dayNumber(today) - 1; day >= dayNumber(ARCHIVE_START); day -= 1) dates.push(new Date(day * 86_400_000).toISOString().slice(0, 10));
+  return dates;
+}
+
 /** Resolve the pinned v3 question IDs; legacy games retain their historical rotation. */
 export function journeyForGame(game) {
   if (game.bankVersion !== 3) return journeyForDate(game.date, game.bankVersion ?? 1);
@@ -204,9 +213,15 @@ export function matchAnswer(question, text) {
 }
 
 export function createGame(dateKey, options = {}) {
-  const { practice = false, timed = true, now = Date.now(), destinationId = 'nz', difficulty = 'easy', seed = 0, daily = false } = options;
+  const { practice = false, timed = true, now = Date.now(), destinationId = 'nz', difficulty = 'easy', seed = 0, daily = false, archive = false } = options;
   const date = dateKey || nzDateKey(now);
   dayNumber(date);
+  // An archive replay is that day's daily questions, played in the practice slot so streaks and today's save are untouched.
+  if (archive) {
+    if (date < ARCHIVE_START || date >= nzDateKey(now)) throw new RangeError(`Archive dates run from ${ARCHIVE_START} to yesterday`);
+    const game = createGame(date, { timed, now, destinationId: 'nz', difficulty: 'easy', seed: 0, daily: true });
+    return { ...game, practice: true, archive: true };
+  }
   const usesTravelBank = ['destinationId', 'difficulty', 'seed', 'daily'].some((key) => Object.hasOwn(options, key));
   if (usesTravelBank) {
     if (!Number.isSafeInteger(seed) || seed < 0) throw new TypeError('seed must be a non-negative integer');
