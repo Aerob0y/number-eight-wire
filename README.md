@@ -49,6 +49,7 @@ Open http://127.0.0.1:5173. Set `PORT` to use another port. The build copies the
 ## Play
 
 - Daily games use the date in `Pacific/Auckland`. Saved daily games retain their original selection; practice never changes the streak.
+- The daily journey gets harder towards the end: questions 1 to 4 come from the Easy NZ pool and questions 5 to 7 from the Challenge bank (dashed round markers). Each pool is walked least-recently-used, so Easy questions don't repeat within 3 days and Challenge questions within 35 days. The schedule lives in `DAILY_SCHEDULE` in `src/engine.js`.
 - Choose New Zealand, Australia, Japan or the United Kingdom. Overseas games mix three or four NZ questions with four or three destination questions.
 - Easy uses a separate introductory pool. Challenge draws NZ questions from the original expanded bank; overseas questions remain introductory.
 - **Play new game** creates a fresh seeded practice game. Resume continues the saved game. New games replace only the practice slot.
