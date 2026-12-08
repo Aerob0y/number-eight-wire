@@ -28,7 +28,6 @@ A welcoming daily New Zealand trivia road trip: seven questions, native wildlife
 - Then: a quick play of the live site on a phone (#13 checked everything else)
 - Then: editorial review of the 161 questions, then add easy questions for each country
 - Then: choose a backend for online suggestions
-- Then: manual checks of the release edge cases above
 
 ## Blockers and decisions for Michael
 - The live site couldn’t be opened from the cloud sandbox (github.io is blocked there). The same commit is deployed (Pages run for 58e59b8 succeeded), but give the live site a quick play on your phone (#13).
