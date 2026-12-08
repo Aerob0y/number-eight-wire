@@ -1,3 +1,4 @@
+import { EASY_NZ_BATCH_2 } from './questions-easy-nz-2.js';
 const q=(id,country,category,prompt,scope,source,rows)=>({id,country,category,difficulty:'easy',prompt,scope,source,answers:rows.map(([text,band,...aliases],i)=>({id:`${id}-${i}`,text,band,aliases}))});
 const r=(id,name,country,landmarks)=>({id,name,country,landmarks:landmarks.map(([name,km,lon,lat])=>({name,km,lon,lat}))});
 export const DESTINATIONS=[
@@ -7,7 +8,7 @@ export const DESTINATIONS=[
  {id:'uk',name:'United Kingdom',center:[-2,54],route:r('travel-uk','UK highlights','uk',[['London',0,-0.13,51.51],['Bath',120,-2.36,51.38],['Cardiff',280,-3.18,51.48],['Liverpool',450,-2.99,53.41],['Edinburgh',700,-3.19,55.95]])}
 ];
 const NZ='https://www.govt.nz/browse/'; const AU='https://www.pmc.gov.au/resources/australian-symbols-booklet'; const JP='https://www.japan.travel/en/'; const UK='https://www.parliament.uk/';
-export const EASY_NZ_QUESTIONS=[
+const EASY_NZ_CORE=[
  q('easy-nz-island','nz','Geography','Name one of New Zealand’s two main islands.','Use the English or Māori name.',NZ,[['North Island',0,'Te Ika-a-Māui'],['South Island',5,'Te Waipounamu']]),
  q('easy-nz-rugby','nz','Sport','Name a senior New Zealand fifteen-a-side rugby-union team.','Use the official team nickname; exclude sevens teams.','https://www.allblacks.com/teams/',[['All Blacks',0],['Black Ferns',5]]),
  q('easy-nz-flag','nz','Culture and language','Name a colour on New Zealand’s national flag.','Use one of its three colours.',NZ,[['red',0],['blue',2],['white',5]]),
@@ -67,3 +68,5 @@ export const TRAVEL_QUESTIONS=[
  q('uk-mountains','uk','Geography','Name the highest mountain in the UK or the highest mountain in Wales.','Give the mountain name.','https://www.nationalparks.uk/',[['Ben Nevis',2],['Yr Wyddfa',5,'Snowdon']]),
  q('uk-sports','uk','Sport','Name a sport played at Wimbledon or Lord’s.','Give the sport name.',UK,[['tennis',2],['cricket',5]])
 ];
+// Later Easy NZ batches go after the core list, so the daily schedule's order stays fixed.
+export const EASY_NZ_QUESTIONS=[...EASY_NZ_CORE,...EASY_NZ_BATCH_2];
