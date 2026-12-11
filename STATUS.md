@@ -1,5 +1,5 @@
 # Number Eight Wire status
-_Last updated: 2026-12-08 by Claude_
+_Last updated: 2026-12-12 by Claude_
 
 ## Goal
 A welcoming daily New Zealand trivia road trip: seven questions, native wildlife rewards and an illustrated journey around New Zealand or overseas, easy to start and usable on phones.
@@ -9,14 +9,14 @@ A welcoming daily New Zealand trivia road trip: seven questions, native wildlife
 - [x] Illustrated maps, route milestones and travel modes for Australia, Japan and the UK ([VISUALS-PLAN.md](VISUALS-PLAN.md), [TRAVEL-PLAN.md](TRAVEL-PLAN.md))
 - [x] GitHub Pages workflow: checks on PRs, deploys from `main`
 - [ ] Publish the first release: merged and deployed; live smoke test still to do (check)
-- [ ] Daily freshness: no-repeat daily schedule (#4) and difficulty curve (#7) in review; more Easy NZ questions next (#5)
+- [ ] Daily freshness: no-repeat daily schedule live (#4); difficulty curve in review (#7); more Easy NZ questions next (#5)
 - [ ] Review and expand the content: Māori spelling, citations, bigger easy pools (14 questions per country today)
 - [ ] Receive online question suggestions: needs a hosted backend and a review workflow
 - [ ] Release edge-case checks: NZ midnight rollover, clipboard failure, reduced motion, static submission fallback
 
 ## Done recently
-- 2026-12-08: Daily journey gets harder towards the end: rounds 1 to 4 Easy, 5 to 7 Challenge, from 12 December (#7, PR open, builds on #4)
-- 2026-12-08: Daily journey now walks through the Easy NZ pool with no repeats inside floor(pool / 7) days, from 9 December (#4, PR open)
+- 2026-12-12: Daily journey gets harder towards the end: rounds 1 to 4 Easy, 5 to 7 Challenge, from 15 December (#7, PR open)
+- 2026-12-08: Daily journey now walks through the Easy NZ pool with no repeats inside floor(pool / 7) days, from 9 December (#4, PR #20 merged)
 - 2026-12-07: Improvement plan written ([plan](docs/plans/game-improvements.md)); 15 issues filed as `ai:backlog`
 - 2026-12-04: AI workflow added; Pages deployed again from `main`
 - 2026-12-02: First release merged (PR #1) and deployed to GitHub Pages
@@ -31,7 +31,7 @@ A welcoming daily New Zealand trivia road trip: seven questions, native wildlife
 - Then: manual checks of the release edge cases above
 
 ## Blockers and decisions for Michael
-- Review the daily schedule PR (#4), then the difficulty curve PR (#7), which builds on it. Their start dates are 9 and 12 December; move them to the day after merging if you prefer.
+- Review the difficulty curve PR (#7). It starts on 15 December; if it merges later than 14 December, move the date in `DAILY_SCHEDULE` to the day after merging.
 - Choose where online question suggestions should be stored (the site is static, so it needs a separate backend).
 - The README roadmap still says PR #1 is awaiting merge; it was merged on 2 December (check and update the README).
 

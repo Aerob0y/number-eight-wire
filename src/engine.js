@@ -84,7 +84,7 @@ function v3Selection(date, destinationId, difficulty, seed) {
  */
 export const DAILY_SCHEDULE = Object.freeze([
   Object.freeze({ from: '2026-12-09', poolSize: 14 }),
-  Object.freeze({ from: '2026-12-12', poolSize: 14, challengePoolSize: 105 }),
+  Object.freeze({ from: '2026-12-15', poolSize: 14, challengePoolSize: 105 }),
 ]);
 export const DAILY_EASY_ROUNDS = 4;
 const dailyCache = new Map();
