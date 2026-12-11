@@ -73,42 +73,72 @@ function v3Selection(date, destinationId, difficulty, seed) {
 }
 
 /**
- * Daily schedule eras. Each era fixes its start date and how many Easy NZ questions
- * (taken in EASY_NZ_QUESTIONS order) it draws from, so days that have already passed
- * never change. To add questions: append them to the END of EASY_NZ_QUESTIONS and add
- * a new era starting on a future date with the new pool size. Dates before the first
- * era keep the original seeded random selection.
+ * Daily schedule eras. Each era fixes its start date and how many questions it draws
+ * from each pool (taken in array order), so days that have already passed never change.
+ * - poolSize: Easy NZ questions (EASY_NZ_QUESTIONS order).
+ * - challengePoolSize (optional): Challenge questions (QUESTIONS order). When set, the
+ *   daily gets a difficulty curve: rounds 1 to 4 Easy, rounds 5 to 7 Challenge.
+ * To add questions: append them to the END of their bank and add a new era starting on
+ * a future date with the new pool sizes. Dates before the first era keep the original
+ * seeded random selection.
  */
 export const DAILY_SCHEDULE = Object.freeze([
   Object.freeze({ from: '2026-12-09', poolSize: 14 }),
+  Object.freeze({ from: '2026-12-15', poolSize: 14, challengePoolSize: 105 }),
 ]);
-const DAILY_SCHEDULE_VERSION = 1;
+export const DAILY_EASY_ROUNDS = 4;
 const dailyCache = new Map();
+const keyForDay = (day) => new Date(day * 86_400_000).toISOString().slice(0, 10);
+
+function eraForDay(eras, target) {
+  let found = null;
+  for (const era of eras) if (era.start <= target) found = era;
+  return found;
+}
+/** Schedule version stored on daily saves: 1 = all Easy, 2 = Easy then Challenge. */
+export function dailyScheduleVersion(dateKey, schedule = DAILY_SCHEDULE) {
+  const era = eraForDay(schedule.map((item) => ({ ...item, start: dayNumber(item.from) })), dayNumber(dateKey));
+  if (!era) return null;
+  return era.challengePoolSize ? 2 : 1;
+}
+
+/** Take the `count` questions used longest ago (never-used first), ties broken by a date-seeded order. */
+function leastRecent(pool, count, lastUsed, day, salt) {
+  const key = keyForDay(day);
+  const order = (question) => hash(`${salt}:${key}:${question.id}`);
+  const ranked = [...pool].sort((a, b) => (lastUsed.get(a.id) ?? -Infinity) - (lastUsed.get(b.id) ?? -Infinity) || order(a) - order(b) || (a.id < b.id ? -1 : 1));
+  const selected = ranked.slice(0, count);
+  for (const question of selected) lastUsed.set(question.id, day);
+  return selected;
+}
 
 /**
- * Least-recently-used walk through the pool: each day takes the seven questions that
- * were used longest ago (never-used first), breaking ties with a date-seeded order.
- * With n questions, no question repeats within floor(n / 7) consecutive days.
+ * Least-recently-used walk through each pool, day by day from the first era. Easy and
+ * Challenge pools keep separate histories, so with e Easy and c Challenge questions an
+ * Easy question never repeats within floor(e / easy-per-day) days and a Challenge one
+ * within floor(c / 3) days.
  */
-export function dailyQuestionsForDate(dateKey, { schedule = DAILY_SCHEDULE, questions = EASY_NZ_QUESTIONS } = {}) {
+export function dailyQuestionsForDate(dateKey, { schedule = DAILY_SCHEDULE, questions = EASY_NZ_QUESTIONS, challengeQuestions = QUESTIONS } = {}) {
   const target = dayNumber(dateKey);
-  const cacheable = schedule === DAILY_SCHEDULE && questions === EASY_NZ_QUESTIONS;
+  const cacheable = schedule === DAILY_SCHEDULE && questions === EASY_NZ_QUESTIONS && challengeQuestions === QUESTIONS;
   if (cacheable && dailyCache.has(dateKey)) return dailyCache.get(dateKey);
   const eras = schedule.map((era) => ({ ...era, start: dayNumber(era.from) }));
   if (target < eras[0].start) return null;
-  const lastUsed = new Map();
+  const easyUsed = new Map();
+  const challengeUsed = new Map();
   let selected = null;
   for (let eraIndex = 0; eraIndex < eras.length && eras[eraIndex].start <= target; eraIndex += 1) {
     const era = eras[eraIndex];
-    if (era.poolSize < 7 || era.poolSize > questions.length) throw new Error(`Daily schedule from ${era.from} needs 7 to ${questions.length} questions`);
+    const curve = Boolean(era.challengePoolSize);
+    const easyCount = curve ? DAILY_EASY_ROUNDS : 7;
+    if (era.poolSize < easyCount || era.poolSize > questions.length) throw new Error(`Daily schedule from ${era.from} needs ${easyCount} to ${questions.length} Easy questions`);
+    if (curve && (era.challengePoolSize < 7 - easyCount || era.challengePoolSize > challengeQuestions.length)) throw new Error(`Daily schedule from ${era.from} needs ${7 - easyCount} to ${challengeQuestions.length} Challenge questions`);
     const pool = questions.slice(0, era.poolSize);
+    const challengePool = curve ? challengeQuestions.slice(0, era.challengePoolSize) : [];
     const end = eraIndex + 1 < eras.length ? Math.min(eras[eraIndex + 1].start - 1, target) : target;
     for (let day = era.start; day <= end; day += 1) {
-      const key = new Date(day * 86_400_000).toISOString().slice(0, 10);
-      const order = (question) => hash(`daily:${key}:${question.id}`);
-      const ranked = [...pool].sort((a, b) => (lastUsed.get(a.id) ?? -Infinity) - (lastUsed.get(b.id) ?? -Infinity) || order(a) - order(b) || (a.id < b.id ? -1 : 1));
-      selected = ranked.slice(0, 7);
-      for (const question of selected) lastUsed.set(question.id, day);
+      const easy = leastRecent(pool, easyCount, easyUsed, day, 'daily');
+      selected = curve ? [...easy, ...leastRecent(challengePool, 7 - easyCount, challengeUsed, day, 'daily-challenge')] : easy;
     }
   }
   if (!cacheable) return selected;
@@ -136,8 +166,12 @@ export function journeyForGame(game) {
   } else if (!([3, 4].includes(nzQuestions.length) && questions.filter((question) => countryOf(question) === game.destinationId).length === 7 - nzQuestions.length)) {
     throw new Error('Pinned questions do not match destination mix');
   }
-  if (game.difficulty === 'easy' && !nzQuestions.every((question) => question.difficulty === 'easy')) throw new Error('Pinned questions do not match difficulty');
-  if (game.difficulty === 'challenge' && !nzQuestions.every((question) => QUESTIONS.some((candidate) => candidate.id === question.id))) throw new Error('Pinned questions do not match difficulty');
+  const isChallenge = (question) => QUESTIONS.some((candidate) => candidate.id === question.id);
+  if (game.dailySchedule === 2) {
+    // Daily difficulty curve: Easy rounds first, then Challenge rounds, in that fixed order.
+    if (game.destinationId !== 'nz' || game.difficulty !== 'easy' || !questions.every((question, index) => index < DAILY_EASY_ROUNDS ? question.difficulty === 'easy' : isChallenge(question))) throw new Error('Pinned questions do not match the daily difficulty curve');
+  } else if (game.difficulty === 'easy' && !nzQuestions.every((question) => question.difficulty === 'easy')) throw new Error('Pinned questions do not match difficulty');
+  if (game.difficulty === 'challenge' && !nzQuestions.every(isChallenge)) throw new Error('Pinned questions do not match difficulty');
   return { id: v3Id(game.date, game.destinationId, game.difficulty, game.seed, destination.route.id), date: game.date, questions, route: destination.route, destination };
 }
 
@@ -218,7 +252,7 @@ export function createGame(dateKey, options = {}) {
     return {
       version: 3, bankVersion: 3, date, journeyId: v3Id(date, destinationId, difficulty, seed, destination.route.id),
       practice: Boolean(practice), timed: Boolean(timed), destinationId, difficulty, seed,
-      ...(useDaily ? { dailySchedule: DAILY_SCHEDULE_VERSION } : {}),
+      ...(useDaily && dailyScheduleVersion(date) ? { dailySchedule: dailyScheduleVersion(date) } : {}),
       questionIds: questions.map((question) => question.id), phase: 'ready', index: 0, deadline: null, results: [],
     };
   }

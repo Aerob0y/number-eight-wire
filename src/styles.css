@@ -67,6 +67,7 @@ details p{margin:12px 0}
 .round-dots span{display:grid;place-items:center;border:1px solid #456044;width:21px;height:21px;font-size:10px;border-radius:50%;color:#7e977d}
 .round-dots .current{border-color:var(--gold);color:var(--gold);background:#d7ad5120}
 .round-dots .done{background:#415c41;color:#bcc9a9}
+.round-dots .challenge{border-style:dashed}.round-dots .challenge:not(.current){border-color:#b08a4a}
 .timer{font-size:12px;color:#c6d4bb;white-space:nowrap;font-variant-numeric:tabular-nums}
 .timer.urgent{color:#ffad7a}
 .category{margin-bottom:10px;font-size:10px}
