@@ -12,6 +12,7 @@ import {
   calculateStreak,
   journeyForGame,
   getAnswerSuggestions,
+  DAILY_EASY_ROUNDS,
 } from './engine.js';
 import { BANDS, QUESTIONS } from './data.js';
 import { validGame } from './save-validation.js';
@@ -48,6 +49,7 @@ function write(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); }
   catch { storageProblem = true; }
 }
+function isChallengeRound(index) { return Boolean(game && !game.practice && game.dailySchedule === 2 && index >= DAILY_EASY_ROUNDS); }
 function save() { if (game) { write(game.practice ? PRACTICE_KEY : DAILY_KEY, game); write(ACTIVE_KEY, game.practice ? 'practice' : 'daily'); } }
 function clearSaved(practice) { const key = practice ? PRACTICE_KEY : DAILY_KEY; memory.set(key, null); try { localStorage.removeItem(key); } catch { storageProblem = true; } }
 function history() { const value = read(HISTORY_KEY, null); return {completedDates: Array.isArray(value?.completedDates) ? value.completedDates.filter(date => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) : []}; }
@@ -110,7 +112,7 @@ function landing() {
   <div class="streak"><span>${nzDateKey()} · NZ daily journey</span><strong>${streak} day${streak === 1 ? '' : 's'} streak</strong></div>
   <div class="actions"><button class="primary" data-action="daily">${hasDaily ? (daily.phase === 'complete' ? 'Today’s results' : 'Resume today’s journey') : 'Start today’s journey'}</button><button class="quiet" data-action="practice">${hasPractice ? 'Resume practice' : 'Practice run'}</button></div>
   <fieldset class="travel-picker"><legend>Choose a new practice journey</legend><label>Destination <select data-setting="destination"><option value="nz" ${selection.destinationId==='nz'?'selected':''}>New Zealand</option>${DESTINATIONS.filter(d=>d.id!=='nz').map(d=>`<option value="${d.id}" ${selection.destinationId===d.id?'selected':''}>${escapeHtml(d.name)}</option>`).join('')}</select></label><label>Question pool <select data-setting="difficulty"><option value="easy" ${selection.difficulty==='easy'?'selected':''}>Easy</option><option value="challenge" ${selection.difficulty==='challenge'?'selected':''}>Challenge</option></select></label><button type="button" class="primary" data-action="fresh">Play new game</button><small>Overseas games mix 3 or 4 NZ questions with 4 or 3 local questions. Fresh games replace practice, keep your daily journey, and resume after refresh.</small></fieldset>
-  <details><summary>How to take the long way</summary><p>You have 25 seconds per question. Wrong guesses cost nothing; your first correct answer locks the round. Close spellings are shown for you to confirm. The next question starts only when you choose to continue.</p><p>Rarer answers reveal different wildlife and take you further. Rarity is an editorial estimate, not live player statistics.</p><ul class="bands">${BANDS.map((b,i)=>`<li>${wildlifeIcon(i)}<span>${b.name}</span><strong>${b.km} km</strong></li>`).join('')}</ul><p>A new daily journey begins at midnight in New Zealand. Practice uses another day’s questions and never changes your streak. There are ${QUESTIONS.length+EASY_NZ_QUESTIONS.length+TRAVEL_QUESTIONS.length} questions across the Easy, Challenge and travel pools.</p></details>
+  <details><summary>How to take the long way</summary><p>You have 25 seconds per question. Wrong guesses cost nothing; your first correct answer locks the round. Close spellings are shown for you to confirm. The next question starts only when you choose to continue.</p><p>Rarer answers reveal different wildlife and take you further. Rarity is an editorial estimate, not live player statistics.</p><ul class="bands">${BANDS.map((b,i)=>`<li>${wildlifeIcon(i)}<span>${b.name}</span><strong>${b.km} km</strong></li>`).join('')}</ul><p>A new daily journey begins at midnight in New Zealand. Today’s journey gets harder as you go: questions 1 to 4 are Easy and questions 5 to 7 come from the Challenge pool, so take your time on the last stretch. Practice uses another day’s questions and never changes your streak. There are ${QUESTIONS.length+EASY_NZ_QUESTIONS.length+TRAVEL_QUESTIONS.length} questions across the Easy, Challenge and travel pools.</p></details>
   <label class="toggle"><input type="checkbox" data-action="timer" ${settings.timed ? 'checked' : ''}> <span>25-second timer</span><small>Applies to new journeys. Saved rounds keep their original timer.</small></label></section>`;
 }
 function gameView() {
@@ -118,9 +120,9 @@ function gameView() {
   const j = journey(); const question = j.questions[game.index];
   if (game.phase === 'complete') return resultsView(j);
   if (game.phase === 'feedback') return feedbackView(j);
-  return `<section class="play"><div class="play-top"><p class="eyebrow">${game.practice ? 'Practice journey' : 'Today’s journey'}</p><button class="home" data-action="home">Save &amp; home</button></div>${routeMarkup()}<div class="round-strip"><div class="round-dots" aria-label="Question ${game.index+1} of 7">${j.questions.map((_,i)=>`<span class="${i<game.index?'done':i===game.index?'current':''}">${i+1}</span>`).join('')}</div>
+  return `<section class="play"><div class="play-top"><p class="eyebrow">${game.practice ? 'Practice journey' : 'Today’s journey'}</p><button class="home" data-action="home">Save &amp; home</button></div>${routeMarkup()}<div class="round-strip"><div class="round-dots" aria-label="Question ${game.index+1} of 7">${j.questions.map((_,i)=>`<span class="${[i<game.index?'done':i===game.index?'current':'',isChallengeRound(i)?'challenge':''].filter(Boolean).join(' ')}"${isChallengeRound(i)?' title="Challenge round"':''}>${i+1}</span>`).join('')}</div>
   <div class="timer ${game.timed && game.deadline - Date.now() < 6000 ? 'urgent' : ''}" aria-live="off">${fmtTime()}</div></div>
-  <p class="category">${escapeHtml((question.country ? `${question.country.toUpperCase()} · ` : '') + question.category)}</p><h1>${escapeHtml(question.prompt)}</h1>${question.scope ? `<p class="scope">${escapeHtml(question.scope)}</p>` : ''}
+  <p class="category">${escapeHtml((question.country ? `${question.country.toUpperCase()} · ` : '') + (isChallengeRound(game.index) ? 'Challenge · ' : '') + question.category)}</p><h1>${escapeHtml(question.prompt)}</h1>${question.scope ? `<p class="scope">${escapeHtml(question.scope)}</p>` : ''}
   <form id="answer-form"><label for="answer">Your answer</label><div class="answer-row"><input id="answer" name="answer" autocomplete="off" maxlength="160" autofocus required><button class="primary">Try it</button></div></form>
   <div id="answer-message" class="message" role="status">${notice || 'Wrong answers cost nothing. Give it a go.'}</div><button class="skip" data-action="skip">Skip this question</button></section>`;
 }
