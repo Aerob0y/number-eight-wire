@@ -1,5 +1,5 @@
 # Number Eight Wire status
-_Last updated: 2026-12-08 by Claude_
+_Last updated: 2026-12-11 by Claude_
 
 ## Goal
 A welcoming daily New Zealand trivia road trip: seven questions, native wildlife rewards and an illustrated journey around New Zealand or overseas, easy to start and usable on phones.
@@ -15,7 +15,8 @@ A welcoming daily New Zealand trivia road trip: seven questions, native wildlife
 - [ ] Release edge-case checks: NZ midnight rollover, clipboard failure, reduced motion, static submission fallback
 
 ## Done recently
-- 2026-12-08: Players on the live site can send question suggestions as a prefilled GitHub issue (needs a GitHub account; labelled `suggestion` for review). Draft download kept (#15, PR open)
+- 2026-12-11: Suggestion form now asks for difficulty and a specific source page; the site footer links straight to the GitHub form (#15, PR #31)
+- 2026-12-08: Players on the live site can send question suggestions as a prefilled GitHub issue (needs a GitHub account; labelled `suggestion` for review). Draft download kept (#15, PR #31)
 - 2026-12-08: Daily journey now walks through the Easy NZ pool with no repeats inside floor(pool / 7) days, from 9 December (#4, PR open)
 - 2026-12-07: Improvement plan written ([plan](docs/plans/game-improvements.md)); 15 issues filed as `ai:backlog`
 - 2026-12-04: AI workflow added; Pages deployed again from `main`

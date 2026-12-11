@@ -79,6 +79,8 @@ test('static fallback links to a prefilled GitHub issue form', async () => {
   assert.equal(url.searchParams.get('template'), SUGGESTION_TEMPLATE);
   assert.equal(url.searchParams.get('country'), 'New Zealand');
   assert.equal(url.searchParams.get('category'), 'Kiwi life');
+  assert.equal(url.searchParams.get('difficulty'), 'Easy');
+  assert.equal(new URL(suggestionIssueUrl({ ...valid, difficulty: 'challenge' })).searchParams.get('difficulty'), 'Challenge');
   assert.equal(url.searchParams.get('prompt'), valid.prompt);
   assert.equal(url.searchParams.get('answers'), 'Māori answer\nSecond & last');
   assert.equal(url.searchParams.get('source'), valid.source);
@@ -86,9 +88,22 @@ test('static fallback links to a prefilled GitHub issue form', async () => {
   assert.ok(url.href.length < 8000);
   // Every prefilled field must exist in the issue form, and the form must label suggestions.
   const form = await readFile(new URL('../.github/ISSUE_TEMPLATE/question-suggestion.yml', import.meta.url), 'utf8');
-  for (const id of ['country', 'category', 'prompt', 'scope', 'answers', 'source']) assert.match(form, new RegExp(`id: ${id}\\n`));
+  for (const id of ['country', 'category', 'difficulty', 'prompt', 'scope', 'answers', 'source']) assert.match(form, new RegExp(`id: ${id}\\n`));
   assert.match(form, /labels: \["suggestion"\]/);
-  for (const name of ['New Zealand', 'Australia', 'Japan', 'United Kingdom', 'Kiwi life', 'Nature and general knowledge']) assert.ok(form.includes(`- ${name}`), name);
+  for (const name of ['New Zealand', 'Australia', 'Japan', 'United Kingdom', 'Kiwi life', 'Nature and general knowledge', 'Easy', 'Challenge']) assert.ok(form.includes(`- ${name}`), name);
   const long = new URL(suggestionIssueUrl({ ...valid, prompt: 'x'.repeat(180) })).searchParams.get('title');
   assert.ok(long.length <= 'Question suggestion: '.length + 80);
+});
+
+test('suggestions need a difficulty and a specific source page', async () => {
+  const { validateSubmission, SUGGESTION_FORM_URL } = await import('../src/submission-schema.js');
+  const { readFile } = await import('node:fs/promises');
+  assert.equal(validateSubmission(valid).value.difficulty, 'easy');
+  assert.equal(validateSubmission({ ...valid, difficulty: 'challenge' }).value.difficulty, 'challenge');
+  assert.equal(validateSubmission({ ...valid, difficulty: 'hard' }).ok, false);
+  for (const source of ['https://teara.govt.nz', 'https://teara.govt.nz/']) assert.equal(validateSubmission({ ...valid, source }).ok, false, source);
+  assert.equal(validateSubmission({ ...valid, source: 'https://teara.govt.nz/en/kiwi' }).ok, true);
+  // The site footer links straight to the blank form.
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes(`href="${SUGGESTION_FORM_URL}"`));
 });

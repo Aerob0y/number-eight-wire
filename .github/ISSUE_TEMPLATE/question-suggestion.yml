@@ -33,6 +33,16 @@ body:
         - Nature and general knowledge
     validations:
       required: true
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Difficulty
+      description: Easy is something most people in that country would know; Challenge is for keen quizzers.
+      options:
+        - Easy
+        - Challenge
+    validations:
+      required: true
   - type: input
     id: prompt
     attributes:
@@ -51,13 +61,14 @@ body:
     id: answers
     attributes:
       label: Accepted answers, one per line
-      description: At least two different answers.
+      description: Players type their answer, so list every answer that should count (at least two), plus any common alternative spellings.
     validations:
       required: true
   - type: input
     id: source
     attributes:
       label: Reference link
+      description: A specific page that confirms the answers (not just a homepage), from a reliable source such as Te Ara, a government site or a reputable news outlet.
       placeholder: https://…
     validations:
       required: true

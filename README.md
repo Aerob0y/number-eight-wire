@@ -67,7 +67,7 @@ The local Node server accepts `POST /api/questions`, validates the payload and a
 
 The endpoint limits body size and requests per IP, rejects cross-origin submissions, and confirms only after writing to disk. A public deployment needs a persistent writable data volume and the Node endpoint (or an equivalent hosted API). A static-only deployment offers a clearly labelled draft download instead of claiming successful submission. Drafts are retained locally when possible.
 
-On the public GitHub Pages site, where the endpoint can't run, **Send via GitHub** opens a prefilled issue using the form in `.github/ISSUE_TEMPLATE/question-suggestion.yml`. Players need a GitHub account, and the issue is public. New suggestions get the `suggestion` label, which keeps them out of the `ai:` trays until Michael reviews them; nothing is published automatically. The draft download stays available as an alternative.
+On the public GitHub Pages site, where the endpoint can't run, **Send via GitHub** opens a prefilled issue using the form in `.github/ISSUE_TEMPLATE/question-suggestion.yml`. Players need a GitHub account, and the issue is public. New suggestions get the `suggestion` label, which keeps them out of the `ai:` trays until Michael reviews them; nothing is published automatically. The draft download stays available as an alternative. The site footer also links straight to the blank form ([suggest a question](https://github.com/Aerob0y/number-eight-wire/issues/new?template=question-suggestion.yml)). The form asks for country, category, difficulty (Easy or Challenge), the question and its scope, the accepted answers and a specific source page; links to a bare homepage are rejected.
 
 ## Content and assets
 
