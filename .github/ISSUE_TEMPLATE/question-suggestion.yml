@@ -1,0 +1,74 @@
+name: Question suggestion
+description: Suggest a trivia question for Number Eight Wire. Suggestions are reviewed before anything is added to the game.
+title: "Question suggestion: "
+labels: ["suggestion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting a question. Good questions have several distinct right answers, clear limits on what counts, and a reliable reference.
+        This issue is public. Please don't include personal details. Nothing is added to the game until it has been reviewed.
+  - type: dropdown
+    id: country
+    attributes:
+      label: Country
+      options:
+        - New Zealand
+        - Australia
+        - Japan
+        - United Kingdom
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: Category
+      options:
+        - Kiwi life
+        - Geography
+        - Music and entertainment
+        - History
+        - Sport
+        - Culture and language
+        - Nature and general knowledge
+    validations:
+      required: true
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Difficulty
+      description: Easy is something most people in that country would know; Challenge is for keen quizzers.
+      options:
+        - Easy
+        - Challenge
+    validations:
+      required: true
+  - type: input
+    id: prompt
+    attributes:
+      label: Question
+      placeholder: Name a…
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: What counts as an answer?
+      description: Set clear limits, such as a year or a defined group.
+    validations:
+      required: true
+  - type: textarea
+    id: answers
+    attributes:
+      label: Accepted answers, one per line
+      description: Players type their answer, so list every answer that should count (at least two), plus any common alternative spellings.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Reference link
+      description: A specific page that confirms the answers (not just a homepage), from a reliable source such as Te Ara, a government site or a reputable news outlet.
+      placeholder: https://…
+    validations:
+      required: true
